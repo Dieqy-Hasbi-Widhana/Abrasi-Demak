@@ -23,7 +23,7 @@ h3:first-child{margin-top:0}
 .item i{width:12px;height:12px;border-radius:50%}
 .item small{color:#9fb2bf;display:block;font-size:11px}
 .item b{font-size:13px}
-label{display:flex;gap:8px;align-items:center;margin:4px 0}
+label{display:flex;gap:8px;align-items:center;margin:4px 0;cursor:pointer}
 select{width:100%;background:#18303f;color:#fff;border:1px solid #2c4a5c;border-radius:6px;padding:6px}
 .note{font-size:11px;color:#a9bac5;line-height:1.5;background:rgba(255,200,80,.1);border:1px solid rgba(255,200,80,.35);border-radius:8px;padding:8px}
 .lb{background:none;border:0}
@@ -33,180 +33,258 @@ select{width:100%;background:#18303f;color:#fff;border:1px solid #2c4a5c;border-
 .fl em{display:block;font-style:normal;font-weight:500;font-size:10.5px;opacity:.95}
 .pp b{font-size:14px}.pp .r{font-size:22px;font-weight:800;margin:4px 0}
 .pp small{color:#555;display:block;margin-top:6px;line-height:1.4}
-.tog{display:none;position:absolute;z-index:1100;top:12px;right:12px;background:#0b5d8a;color:#fff;border:0;border-radius:8px;padding:8px 12px}
+.tog{display:none;position:absolute;z-index:1100;top:12px;right:12px;background:#0b5d8a;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
 @media(max-width:700px){.side{width:auto;right:12px;bottom:auto;max-height:55%}.tog{display:block}.side.h{display:none}}
 </style>
 </head>
 <body>
 <div id="map"></div>
-<button class="tog" onclick="document.querySelector('.side').classList.toggle('h')">Panel</button>
+<button class="tog" type="button" onclick="document.querySelector('.side').classList.toggle('h')">Panel</button>
 <div class="side">
-<div class="hd"><h1>Penurunan Muka Tanah<br>Kabupaten Demak</h1><p>Zona penurunan terdokumentasi dari kajian InSAR/GNSS yang dipublikasikan</p></div>
-<div class="bd">
-<h3>Laju penurunan (cm/tahun)</h3>
-<div id="leg"></div>
-<div class="cl" style="margin-top:8px"><i style="background:rgba(245,158,11,.38);border-radius:4px;border:2px dashed #fbbf24"></i>Wilayah desa terdampak banjir rob (batas desa)</div>
-<div id="fst" style="font-size:11px;color:#9fb2bf;margin-top:4px">Memuat batas desa…</div>
-<h3>Lokasi terpantau — klik untuk zoom</h3>
-<div id="list"></div>
-<h3>Tampilan</h3>
-<label><input type="checkbox" id="cz" checked> Zona penurunan</label>
-<label><input type="checkbox" id="cf" checked> Wilayah 4 desa terdampak rob</label>
-<label><input type="checkbox" id="cb" checked> Batas Kab. Demak</label>
-<label><input type="checkbox" id="cl" checked> Label wilayah (Esri)</label>
-<select id="bm"><option value="img">Esri World Imagery (satelit)</option><option value="topo">Esri World Topographic</option><option value="st">Esri World Street</option></select>
-<h3>Catatan data</h3>
-<div class="note">Nilai di peta adalah <b>ringkasan hasil kajian yang sudah dipublikasikan</b> (DInSAR Sentinel-1, GNSS CORS Undip), bukan hasil pengolahan GIS baru dan <b>bukan deret waktu sejak 1990</b>. Poligon wilayah 4 desa (Bedono, Timbulsloko, Surodadi, Sriwulan) mengambil batas administrasi desa dari OpenStreetMap bila tersedia; angka luas (ha) merujuk pada luasan genangan/wilayah dari kajian terkait, bukan luas poligon OSM.</div>
-</div></div>
+  <div class="hd">
+    <h1>Penurunan Muka Tanah<br>Kabupaten Demak</h1>
+    <p>Zona penurunan terdokumentasi dari kajian InSAR/GNSS yang dipublikasikan</p>
+  </div>
+  <div class="bd">
+    <h3>Laju penurunan (cm/tahun)</h3>
+    <div id="leg"></div>
+    <div class="cl" style="margin-top:8px">
+      <i style="background:rgba(245,158,11,.38);border-radius:4px;border:2px dashed #fbbf24"></i>
+      Wilayah desa terdampak banjir rob (batas desa)
+    </div>
+    <div id="fst" style="font-size:11px;color:#9fb2bf;margin-top:4px">Memuat batas desa…</div>
+
+    <h3>Lokasi terpantau — klik untuk zoom</h3>
+    <div id="list"></div>
+
+    <h3>Tampilan</h3>
+    <label><input type="checkbox" id="cz" checked> Zona penurunan</label>
+    <label><input type="checkbox" id="cf" checked> Wilayah 4 desa terdampak rob</label>
+    <label><input type="checkbox" id="cb" checked> Batas Kab. Demak</label>
+    <label><input type="checkbox" id="cl" checked> Label wilayah (Esri)</label>
+    <select id="bm">
+      <option value="img">Esri World Imagery (satelit)</option>
+      <option value="topo">Esri World Topographic</option>
+      <option value="st">Esri World Street</option>
+    </select>
+
+    <h3>Catatan data</h3>
+    <div class="note">
+      Nilai di peta adalah <b>ringkasan hasil kajian yang sudah dipublikasikan</b> (DInSAR Sentinel-1, GNSS CORS Undip), bukan hasil pengolahan GIS baru dan <b>bukan deret waktu sejak 1990</b>. Poligon wilayah 4 desa (Bedono, Timbulsloko, Surodadi, Sriwulan) mengambil batas administrasi desa dari OpenStreetMap bila tersedia; angka luas (ha) merujuk pada luasan genangan/wilayah dari kajian terkait, bukan luas poligon OSM.
+    </div>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-// lat, lon, laju (cm/th), periode, metode/sumber
 const DATA=[
-{n:"Desa Tugu, Sayung",la:-6.955,lo:110.478,r:10.68,p:"±2017–2019",s:"DInSAR Sentinel-1 (10,68 ± 1,63 cm/th); desa tertinggi dalam studi genangan rob Sayung"},
-{n:"Desa Timbulsloko, Sayung",la:-6.925,lo:110.487,r:8.71,p:"±2017–2019",s:"DInSAR Sentinel-1 (8,71 ± 1,78 cm/th)"},
-{n:"Desa Sayung, Sayung",la:-6.935,lo:110.508,r:8.35,p:"±2017–2019",s:"DInSAR Sentinel-1 (rerata 8,35 ± 1,39; titik tertinggi 12,88 cm/th)"},
-{n:"Desa Bedono, Sayung",la:-6.915,lo:110.455,r:7,p:"2015–2016",s:"Rahmawan dkk. 2016: 5–7 cm/th di Purwosari, Bedono, Sidogemah; Sayung hingga 8,4 cm/th"},
-{n:"Desa Pilangsari, Sayung",la:-6.948,lo:110.525,r:14,p:"2021–2023",s:"DInSAR: 7–21 cm/th di Sayung, terbesar di Pilangsari (nilai tengah rentang)"},
-{n:"Karangtengah (jalur tol, STA 20)",la:-6.935,lo:110.555,r:7.1,p:"Agu–Okt 2020",s:"DInSAR + UAV, tol Semarang–Demak: 7,1 ± 2,4 cm/th"},
-{n:"Karangtengah (rerata kecamatan)",la:-6.915,lo:110.585,r:2.83,p:"2018–2020",s:"Rerata kecamatan 2,83 cm/th (Salsabila dkk.)"},
-{n:"Kecamatan Demak (kota)",la:-6.89,lo:110.64,r:0.35,p:"2019–2021",s:"DInSAR Sentinel-1: rerata 0,35 ± 0,28 cm/th"}
+  {n:"Desa Tugu, Sayung",la:-6.955,lo:110.478,r:10.68,p:"±2017–2019",s:"DInSAR Sentinel-1 (10,68 ± 1,63 cm/th); desa tertinggi dalam studi genangan rob Sayung"},
+  {n:"Desa Timbulsloko, Sayung",la:-6.925,lo:110.487,r:8.71,p:"±2017–2019",s:"DInSAR Sentinel-1 (8,71 ± 1,78 cm/th)"},
+  {n:"Desa Sayung, Sayung",la:-6.935,lo:110.508,r:8.35,p:"±2017–2019",s:"DInSAR Sentinel-1 (rerata 8,35 ± 1,39; titik tertinggi 12,88 cm/th)"},
+  {n:"Desa Bedono, Sayung",la:-6.915,lo:110.455,r:7,p:"2015–2016",s:"Rahmawan dkk. 2016: 5–7 cm/th di Purwosari, Bedono, Sidogemah; Sayung hingga 8,4 cm/th"},
+  {n:"Desa Pilangsari, Sayung",la:-6.948,lo:110.525,r:14,p:"2021–2023",s:"DInSAR: 7–21 cm/th di Sayung, terbesar di Pilangsari (nilai tengah rentang)"},
+  {n:"Karangtengah (jalur tol, STA 20)",la:-6.935,lo:110.555,r:7.1,p:"Agu–Okt 2020",s:"DInSAR + UAV, tol Semarang–Demak: 7,1 ± 2,4 cm/th"},
+  {n:"Karangtengah (rerata kecamatan)",la:-6.915,lo:110.585,r:2.83,p:"2018–2020",s:"Rerata kecamatan 2,83 cm/th (Salsabila dkk.)"},
+  {n:"Kecamatan Demak (kota)",la:-6.89,lo:110.64,r:0.35,p:"2019–2021",s:"DInSAR Sentinel-1: rerata 0,35 ± 0,28 cm/th"}
 ];
-const CL=[[0,3,"#ffe066","Rendah (< 3)"],[3,6,"#ff9f1c","Sedang (3–6)"],[6,10,"#e63946","Tinggi (6–10)"],[10,15,"#9d0208","Sangat tinggi (10–15)"],[15,99,"#6a00f4","Ekstrem (> 15)"]];
+
+const CL=[
+  [0,3,"#ffe066","Rendah (< 3)"],
+  [3,6,"#ff9f1c","Sedang (3–6)"],
+  [6,10,"#e63946","Tinggi (6–10)"],
+  [10,15,"#9d0208","Sangat tinggi (10–15)"],
+  [15,99,"#6a00f4","Ekstrem (> 15)"]
+];
+
 const color=r=>(CL.find(c=>r>=c[0]&&r<c[1])||CL[0])[2];
 const E="https://server.arcgisonline.com/ArcGIS/rest/services/";
-const T=(n,o)=>L.tileLayer(E+n+"/MapServer/tile/{z}/{y}/{x}",Object.assign({maxZoom:19,maxNativeZoom:18,attribution:"Esri, Maxar, Earthstar Geographics, USDA, USGS, IGN, GIS User Community"},o));
-const bms={img:T("World_Imagery"),topo:T("World_Topo_Map"),st:T("World_Street_Map")};
-const lab=T("Reference/World_Boundaries_and_Places",{maxNativeZoom:16,opacity:.95});
+const T=(n,o)=>L.tileLayer(E+n+"/MapServer/tile/{z}/{y}/{x}",Object.assign({
+  maxZoom:19,
+  maxNativeZoom:18,
+  attribution:"Esri, Maxar, Earthstar Geographics, USDA, USGS, IGN, GIS User Community"
+},o));
+
+const bms={
+  img:T("World_Imagery",{pane:"basemapPane"}),
+  topo:T("World_Topo_Map",{pane:"basemapPane"}),
+  st:T("World_Street_Map",{pane:"basemapPane"})
+};
+const lab=T("Reference/World_Boundaries_and_Places",{maxNativeZoom:16,opacity:.95,pane:"labelPane"});
+
 const map=L.map("map",{zoomControl:false,maxZoom:19}).setView([-6.93,110.55],11);
-L.control.zoom({position:"bottomright"}).addTo(map);L.control.scale({imperial:false,position:"bottomright"}).addTo(map);
-let base=bms.img.addTo(map);lab.addTo(map);
-const zones=L.layerGroup().addTo(map),bound=L.layerGroup().addTo(map);
+map.createPane("basemapPane").style.zIndex=200;
+map.createPane("boundPane").style.zIndex=350;
+map.createPane("floodPane").style.zIndex=380;
+map.createPane("zonesPane").style.zIndex=420;
+map.createPane("labelPane").style.zIndex=450;
+
+L.control.zoom({position:"bottomright"}).addTo(map);
+L.control.scale({imperial:false,position:"bottomright"}).addTo(map);
+
+let base=bms.img.addTo(map);
+lab.addTo(map);
+
+const zones=L.layerGroup([],{pane:"zonesPane"}).addTo(map);
+const bound=L.layerGroup([],{pane:"boundPane"}).addTo(map);
+const flood=L.layerGroup([],{pane:"floodPane"}).addTo(map);
+
 const $=id=>document.getElementById(id);
 $("leg").innerHTML=CL.map(c=>`<div class="cl"><i style="background:${c[2]}"></i>${c[3]}</div>`).join("");
 
-// 4 desa pesisir Sayung terdampak rob — batas desa dimuat dari OpenStreetMap (Nominatim)
 const FLOOD=[
-{n:"Bedono",la:-6.905,lo:110.450,ha:691,t:"±690,9 ha tergenang (2006); desa tenggelam sejak 1996",s:"Studi adaptasi rob Desa Bedono (data 2001: 308,65 ha; 2006: 690,9 ha)"},
-{n:"Timbulsloko",la:-6.917,lo:110.486,ha:291,t:"290,5 ha tergenang (model Mar 2023); rob harian 4–6 jam",s:"Studi luasan genangan rob Sayung (Khairullah dkk. 2024)"},
-{n:"Surodadi",la:-6.915,lo:110.517,ha:577,t:"±577 ha tergenang rob (studi 2017)",s:"Jurnal Geodesi Undip 2017 (zona nilai tanah & rob)"},
-{n:"Sriwulan",la:-6.918,lo:110.548,ha:343,t:"Termasuk desa paling parah terdampak rob",s:"Dinas Kelautan & Perikanan Demak; luas desa ±343 ha dipakai sebagai batas atas"}
+  {n:"Bedono",la:-6.905,lo:110.450,ha:691,t:"±690,9 ha tergenang (2006); desa tenggelam sejak 1996",s:"Studi adaptasi rob Desa Bedono (data 2001: 308,65 ha; 2006: 690,9 ha)"},
+  {n:"Timbulsloko",la:-6.917,lo:110.486,ha:291,t:"290,5 ha tergenang (model Mar 2023); rob harian 4–6 jam",s:"Studi luasan genangan rob Sayung (Khairullah dkk. 2024)"},
+  {n:"Surodadi",la:-6.915,lo:110.517,ha:577,t:"±577 ha tergenang rob (studi 2017)",s:"Jurnal Geodesi Undip 2017 (zona nilai tanah & rob)"},
+  {n:"Sriwulan",la:-6.918,lo:110.548,ha:343,t:"Termasuk desa paling parah terdampak rob",s:"Dinas Kelautan & Perikanan Demak; luas desa ±343 ha dipakai sebagai batas atas"}
 ];
-const flood=L.layerGroup().addTo(map);
-const VILLAGE_STYLE={color:"#fbbf24",weight:2.5,dashArray:"6 4",fillColor:"#f59e0b",fillOpacity:.28};
+
+const VILLAGE_STYLE={color:"#fbbf24",weight:2.5,dashArray:"6 4",fillColor:"#f59e0b",fillOpacity:.28,pane:"floodPane"};
 const CACHE_TTL=7*24*60*60*1000;
 
 function readCache(key){
- try{
-  const raw=localStorage.getItem(key);
-  if(!raw)return null;
-  const parsed=JSON.parse(raw);
-  if(Date.now()-parsed.ts>CACHE_TTL)return null;
-  return parsed.data;
- }catch(_){return null}
+  try{
+    const raw=localStorage.getItem(key);
+    if(!raw)return null;
+    const parsed=JSON.parse(raw);
+    if(!parsed||typeof parsed.ts!=="number"||!parsed.data)return null;
+    if(Date.now()-parsed.ts>CACHE_TTL)return null;
+    return parsed.data;
+  }catch(_){return null}
 }
+
 function writeCache(key,data){
- try{localStorage.setItem(key,JSON.stringify({ts:Date.now(),data}))}catch(_){}
+  try{localStorage.setItem(key,JSON.stringify({ts:Date.now(),data}))}catch(_){}
 }
 
 const popF=(d,src)=>`<div class="pp"><b>Wilayah Desa ${d.n}, Sayung</b><div class="r" style="color:#d97706">≈ ${d.ha} ha</div>${d.t}<small>${d.s}.<br>${src}</small></div>`;
+
 function lbl(d,ll,suf){
- L.marker(ll,{icon:L.divIcon({className:"fl",html:`<span>Desa ${d.n}<em>≈ ${d.ha} ha${suf||""}</em></span>`,iconSize:[0,0]}),interactive:false}).addTo(flood);
+  L.marker(ll,{
+    pane:"labelPane",
+    icon:L.divIcon({className:"fl",html:`<span>Desa ${d.n}<em>≈ ${d.ha} ha${suf||""}</em></span>`,iconSize:[0,0]}),
+    interactive:false
+  }).addTo(flood);
 }
+
 function drawVillage(d,geom){
- const g=L.geoJSON(geom,{style:VILLAGE_STYLE}).addTo(flood);
- g.bindPopup(popF(d,"Batas administrasi desa dari OpenStreetMap; nilai ha berasal dari referensi kajian."));
- g.eachLayer(l=>l.bringToBack());
- const center=g.getBounds().isValid()?g.getBounds().getCenter():[d.la,d.lo];
- lbl(d,center);
+  const g=L.geoJSON(geom,{style:VILLAGE_STYLE,pane:"floodPane"}).addTo(flood);
+  g.bindPopup(popF(d,"Batas administrasi desa dari OpenStreetMap; nilai ha berasal dari referensi kajian."));
+  const center=g.getBounds().isValid()?g.getBounds().getCenter():[d.la,d.lo];
+  lbl(d,center);
 }
+
 function drawFallback(d){
- const dLat=0.008,dLon=0.009;
- const box=[[d.la-dLat,d.lo-dLon],[d.la-dLat,d.lo+dLon],[d.la+dLat,d.lo+dLon],[d.la+dLat,d.lo-dLon]];
- const pg=L.polygon(box,VILLAGE_STYLE).addTo(flood);
- pg.bindPopup(popF(d,"Batas desa belum tersedia dari OSM saat ini; tampil kotak perkiraan sekitar titik desa."));
- lbl(d,[d.la,d.lo]," (perkiraan titik)");
+  const dLat=0.008,dLon=0.009;
+  const box=[[d.la-dLat,d.lo-dLon],[d.la-dLat,d.lo+dLon],[d.la+dLat,d.lo+dLon],[d.la+dLat,d.lo-dLon]];
+  const pg=L.polygon(box,VILLAGE_STYLE).addTo(flood);
+  pg.bindPopup(popF(d,"Batas desa belum tersedia dari OSM saat ini; tampil kotak perkiraan sekitar titik desa."));
+  lbl(d,[d.la,d.lo]," (perkiraan titik)");
 }
 
 async function fetchVillageGeom(d){
- const cacheKey="demak_desa_geom_v1_"+d.n.toLowerCase();
- const cached=readCache(cacheKey);
- if(cached)return cached;
+  const cacheKey="demak_desa_geom_v2_"+d.n.toLowerCase();
+  const cached=readCache(cacheKey);
+  if(cached)return cached;
 
- const queries=[
-  `Desa ${d.n}, Sayung, Demak, Jawa Tengah`,
-  `${d.n}, Sayung, Demak`
- ];
- for(const q of queries){
-  const url="https://nominatim.openstreetmap.org/search?q="+encodeURIComponent(q)+"&countrycodes=id&polygon_geojson=1&polygon_threshold=0.0002&format=jsonv2&limit=8";
-  const res=await fetch(url,{headers:{"Accept-Language":"id"}});
-  if(!res.ok)continue;
-  const arr=await res.json();
-  const match=arr.find(x=>
-   x.geojson&&
-   (x.geojson.type==="Polygon"||x.geojson.type==="MultiPolygon")&&
-   new RegExp(d.n,"i").test(x.display_name||"")&&
-   /Sayung|Demak/i.test(x.display_name||"")
-  );
-  if(match){
-   writeCache(cacheKey,match.geojson);
-   return match.geojson;
+  const queries=[
+    `Desa ${d.n}, Sayung, Demak, Jawa Tengah`,
+    `${d.n}, Sayung, Demak`
+  ];
+  for(const q of queries){
+    const url="https://nominatim.openstreetmap.org/search?q="+encodeURIComponent(q)+"&countrycodes=id&polygon_geojson=1&polygon_threshold=0.0002&format=jsonv2&limit=8";
+    const res=await fetch(url,{headers:{"Accept-Language":"id"}});
+    if(!res.ok)continue;
+    const arr=await res.json();
+    if(!Array.isArray(arr))continue;
+    const match=arr.find(x=>
+      x.geojson&&
+      (x.geojson.type==="Polygon"||x.geojson.type==="MultiPolygon")&&
+      new RegExp(d.n,"i").test(x.display_name||"")&&
+      /Sayung|Demak/i.test(x.display_name||"")
+    );
+    if(match){
+      writeCache(cacheKey,match.geojson);
+      return match.geojson;
+    }
   }
- }
- return null;
+  return null;
 }
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
 (async()=>{
- const st=$("fst");
- let ok=0;
- for(const d of FLOOD){
-  st.textContent="Memuat batas Desa "+d.n+"…";
-  try{
-   const geom=await fetchVillageGeom(d);
-   if(geom){drawVillage(d,geom);ok++;}
-   else drawFallback(d);
-  }catch(_){
-   drawFallback(d);
+  const st=$("fst");
+  let ok=0;
+  for(const d of FLOOD){
+    st.textContent="Memuat batas Desa "+d.n+"…";
+    try{
+      const geom=await fetchVillageGeom(d);
+      if(geom){drawVillage(d,geom);ok++;}
+      else drawFallback(d);
+    }catch(_){
+      drawFallback(d);
+    }
+    await sleep(1100);
   }
-  await sleep(1100);
- }
- st.textContent=ok===FLOOD.length
-  ?"Batas 4 desa dimuat dari OpenStreetMap."
-  :`${ok} dari 4 batas desa berhasil dimuat dari OSM; sisanya memakai kotak perkiraan.`;
+  st.textContent=ok===FLOOD.length
+    ?"Batas 4 desa dimuat dari OpenStreetMap."
+    :`${ok} dari 4 batas desa berhasil dimuat dari OSM; sisanya memakai kotak perkiraan.`;
 })();
 
 const markers=[];
 DATA.forEach((d,i)=>{
- const c=color(d.r),rad=500+Math.min(d.r,15)*130;
- L.circle([d.la,d.lo],{radius:rad*1.7,stroke:false,fillColor:c,fillOpacity:.18}).addTo(zones);
- const circ=L.circle([d.la,d.lo],{radius:rad,color:"#fff",weight:2,fillColor:c,fillOpacity:.55}).addTo(zones);
- L.marker([d.la,d.lo],{icon:L.divIcon({className:"lb",html:`<span>${d.r}</span>`,iconSize:[0,0]}),interactive:false}).addTo(zones);
- circ.bindPopup(`<div class="pp"><b>${d.n}</b><div class="r" style="color:${c}">${d.r} cm/tahun</div>Periode: ${d.p}<small>${d.s}</small></div>`);
- markers.push(circ);
+  const c=color(d.r),rad=500+Math.min(d.r,15)*130;
+  L.circle([d.la,d.lo],{radius:rad*1.7,stroke:false,fillColor:c,fillOpacity:.18,pane:"zonesPane"}).addTo(zones);
+  const circ=L.circle([d.la,d.lo],{radius:rad,color:"#fff",weight:2,fillColor:c,fillOpacity:.55,pane:"zonesPane"}).addTo(zones);
+  L.marker([d.la,d.lo],{
+    pane:"labelPane",
+    icon:L.divIcon({className:"lb",html:`<span>${d.r}</span>`,iconSize:[0,0]}),
+    interactive:false
+  }).addTo(zones);
+  circ.bindPopup(`<div class="pp"><b>${d.n}</b><div class="r" style="color:${c}">${d.r} cm/tahun</div>Periode: ${d.p}<small>${d.s}</small></div>`);
+  markers.push(circ);
 });
-$("list").innerHTML=[...DATA.keys()].sort((a,b)=>DATA[b].r-DATA[a].r).map(i=>{const d=DATA[i];return `<div class="item" data-i="${i}"><i style="background:${color(d.r)}"></i><div>${d.n}<small>${d.p}</small></div><b>${d.r}</b></div>`}).join("");
-document.querySelectorAll(".item").forEach(el=>el.onclick=()=>{const i=+el.dataset.i;map.flyTo([DATA[i].la,DATA[i].lo],14);markers[i].openPopup()});
+
+$("list").innerHTML=[...DATA.keys()]
+  .sort((a,b)=>DATA[b].r-DATA[a].r)
+  .map(i=>{
+    const d=DATA[i];
+    return `<div class="item" data-i="${i}"><i style="background:${color(d.r)}"></i><div>${d.n}<small>${d.p}</small></div><b>${d.r}</b></div>`;
+  }).join("");
+
+document.querySelectorAll(".item").forEach(el=>{
+  el.onclick=()=>{
+    const i=+el.dataset.i;
+    map.flyTo([DATA[i].la,DATA[i].lo],14);
+    if(markers[i])markers[i].openPopup();
+  };
+});
+
 $("cz").onchange=e=>e.target.checked?zones.addTo(map):map.removeLayer(zones);
 $("cf").onchange=e=>e.target.checked?flood.addTo(map):map.removeLayer(flood);
 $("cb").onchange=e=>e.target.checked?bound.addTo(map):map.removeLayer(bound);
 $("cl").onchange=e=>e.target.checked?lab.addTo(map):map.removeLayer(lab);
-$("bm").onchange=e=>{map.removeLayer(base);base=bms[e.target.value].addTo(map);base.bringToBack()};
+$("bm").onchange=e=>{
+  map.removeLayer(base);
+  base=bms[e.target.value].addTo(map);
+};
 
-// Batas administrasi Kabupaten Demak dari OpenStreetMap (Nominatim)
 (async()=>{
- const cacheKey="demak_kab_geom_v1";
- let geom=readCache(cacheKey);
- if(!geom){
-  try{
-   const r=await fetch("https://nominatim.openstreetmap.org/search?q=Kabupaten+Demak&countrycodes=id&polygon_geojson=1&polygon_threshold=0.0005&format=jsonv2&limit=5",{headers:{"Accept-Language":"id"}});
-   const a=await r.json();
-   const f=a.find(x=>x.geojson&&(x.geojson.type==="Polygon"||x.geojson.type==="MultiPolygon")&&/Demak/i.test(x.display_name||""));
-   if(f){geom=f.geojson;writeCache(cacheKey,geom);}
-  }catch(_){}
- }
- if(!geom)return;
- const g=L.geoJSON(geom,{style:{color:"#e2e8f0",weight:2.5,dashArray:"8 6",fill:false}}).addTo(bound);
- if(g.getBounds().isValid())map.fitBounds(g.getBounds(),{padding:[20,20]});
+  const cacheKey="demak_kab_geom_v2";
+  let geom=readCache(cacheKey);
+  if(!geom){
+    try{
+      const r=await fetch("https://nominatim.openstreetmap.org/search?q=Kabupaten+Demak&countrycodes=id&polygon_geojson=1&polygon_threshold=0.0005&format=jsonv2&limit=5",{headers:{"Accept-Language":"id"}});
+      if(r.ok){
+        const a=await r.json();
+        const f=Array.isArray(a)&&a.find(x=>x.geojson&&(x.geojson.type==="Polygon"||x.geojson.type==="MultiPolygon")&&/Demak/i.test(x.display_name||""));
+        if(f){geom=f.geojson;writeCache(cacheKey,geom);}
+      }
+    }catch(_){}
+  }
+  if(!geom)return;
+  const g=L.geoJSON(geom,{style:{color:"#e2e8f0",weight:2.5,dashArray:"8 6",fill:false},pane:"boundPane"}).addTo(bound);
+  if(g.getBounds().isValid())map.fitBounds(g.getBounds(),{padding:[20,20]});
 })();
 </script>
 </body>
