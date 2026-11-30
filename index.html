@@ -3,127 +3,103 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Peta Penurunan Muka Tanah Kabupaten Demak (1990–sekarang)</title>
+<title>Peta Penurunan Muka Tanah Kabupaten Demak</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>
-html,body{height:100%;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#14212b}
-#map{position:absolute;inset:0;background:#222}
-.panel{position:absolute;z-index:1000;top:10px;left:10px;width:300px;max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow:auto;background:rgba(255,255,255,.96);border-radius:12px;padding:14px;box-shadow:0 4px 18px rgba(0,0,0,.35);font-size:13px}
-h1{font-size:15px;margin:0 0 8px}
-.btn{display:inline-block;background:#0b5d8a;color:#fff;border:0;border-radius:7px;padding:7px 11px;font-size:12px;cursor:pointer;margin:2px 4px 2px 0}
-.btn.alt{background:#e4eaef;color:#14212b}
-label{display:block;margin-top:10px;color:#46555f;font-size:12px}
-input[type=range]{width:100%}
-.yr{font-size:26px;font-weight:700;color:#0b5d8a}
-.leg{height:12px;border-radius:6px;margin-top:4px}
-.row{display:flex;justify-content:space-between;font-size:11px;color:#5d6b77}
-.msg{background:#fff4d6;border:1px solid #e8cf80;border-radius:8px;padding:8px;font-size:12px;line-height:1.45}
-.leaflet-popup-content{font-size:13px;min-width:190px}
-.kv{display:flex;justify-content:space-between;gap:12px}
-#drop{display:none;position:absolute;inset:0;z-index:2000;background:rgba(11,93,138,.55);color:#fff;font-size:22px;align-items:center;justify-content:center}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#map{position:absolute;inset:0;background:#0d1b24}
+.side{position:absolute;z-index:1000;top:12px;left:12px;bottom:12px;width:330px;max-width:calc(100% - 24px);display:flex;flex-direction:column;background:rgba(13,27,36,.92);backdrop-filter:blur(8px);color:#e8eef2;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);overflow:hidden}
+.hd{padding:16px 16px 12px;background:linear-gradient(135deg,#0b5d8a,#12324a)}
+.hd h1{margin:0;font-size:17px;line-height:1.25}
+.hd p{margin:4px 0 0;font-size:12px;opacity:.85}
+.bd{padding:12px 16px;overflow:auto;flex:1;font-size:12.5px}
+h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7fb8d8;margin:14px 0 6px}
+h3:first-child{margin-top:0}
+.cl{display:flex;align-items:center;gap:8px;margin:3px 0}
+.cl i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;flex:none}
+.item{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;padding:7px 6px;border-radius:8px;cursor:pointer}
+.item:hover{background:rgba(255,255,255,.1)}
+.item i{width:12px;height:12px;border-radius:50%}
+.item small{color:#9fb2bf;display:block;font-size:11px}
+.item b{font-size:13px}
+label{display:flex;gap:8px;align-items:center;margin:4px 0}
+select{width:100%;background:#18303f;color:#fff;border:1px solid #2c4a5c;border-radius:6px;padding:6px}
+.note{font-size:11px;color:#a9bac5;line-height:1.5;background:rgba(255,200,80,.1);border:1px solid rgba(255,200,80,.35);border-radius:8px;padding:8px}
+.lb{background:none;border:0}
+.lb span{display:block;transform:translate(-50%,-50%);font-weight:800;font-size:12px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap;text-align:center}
+.pp b{font-size:14px}.pp .r{font-size:22px;font-weight:800;margin:4px 0}
+.pp small{color:#555;display:block;margin-top:6px;line-height:1.4}
+.tog{display:none;position:absolute;z-index:1100;top:12px;right:12px;background:#0b5d8a;color:#fff;border:0;border-radius:8px;padding:8px 12px}
+@media(max-width:700px){.side{width:auto;right:12px;bottom:auto;max-height:55%}.tog{display:block}.side.h{display:none}}
 </style>
 </head>
 <body>
 <div id="map"></div>
-<div id="drop">Lepaskan file GeoJSON di sini</div>
-<div class="panel">
-<h1>Penurunan Muka Tanah Kab. Demak</h1>
-<div id="msg" class="msg">Belum ada data. Muat GeoJSON hasil analisis GIS Anda (lihat format di bawah).</div>
-<div id="ctl" style="display:none">
-<div class="yr" id="yrv"></div>
-<input id="yr" type="range">
-<div class="leg" id="leg"></div>
-<div class="row"><span>0 cm</span><span id="mid"></span><span id="max"></span></div>
-<div id="stats" style="margin-top:8px"></div>
-<label>Transparansi data <input id="op" type="range" min="0.1" max="1" step="0.05" value="0.8"></label>
-<button class="btn alt" id="play">▶ Putar 1990→</button>
-</div>
-<div style="margin-top:8px">
-<button class="btn" id="load">Muat GeoJSON</button>
-<button class="btn alt" id="tpl">Unduh templat</button>
-<input type="file" id="file" accept=".geojson,.json" style="display:none">
-</div>
-<label>Peta dasar
-<select id="bm" style="width:100%;margin-top:3px">
-<option value="img">Esri World Imagery (citra satelit resolusi tinggi)</option>
-<option value="topo">Esri World Topographic</option>
-<option value="st">Esri World Street</option>
-</select></label>
-<label><input type="checkbox" id="lab" checked> Tampilkan label wilayah &amp; jalan</label>
-<p style="font-size:11px;color:#5d6b77;line-height:1.45;margin:10px 0 0"><b>Format data:</b> GeoJSON (titik/poligon, WGS84) dengan atribut <code>nama</code> dan kumulatif penurunan dalam cm sejak 1990 pada kolom <code>cum_1990</code>, <code>cum_1995</code>, <code>cum_2000</code>, ... <code>cum_2025</code> (tahun apa saja; kolom tahun dasar boleh bernilai 0). Tanpa unduhan, letakkan file bernama <code>penurunan_demak.geojson</code> sebelah berkas ini agar dimuat otomatis.</p>
-</div>
+<button class="tog" onclick="document.querySelector('.side').classList.toggle('h')">Panel</button>
+<div class="side">
+<div class="hd"><h1>Penurunan Muka Tanah<br>Kabupaten Demak</h1><p>Zona penurunan terdokumentasi dari kajian InSAR/GNSS yang dipublikasikan</p></div>
+<div class="bd">
+<h3>Laju penurunan (cm/tahun)</h3>
+<div id="leg"></div>
+<h3>Lokasi terpantau — klik untuk zoom</h3>
+<div id="list"></div>
+<h3>Tampilan</h3>
+<label><input type="checkbox" id="cz" checked> Zona penurunan</label>
+<label><input type="checkbox" id="cb" checked> Batas Kab. Demak</label>
+<label><input type="checkbox" id="cl" checked> Label wilayah (Esri)</label>
+<select id="bm"><option value="img">Esri World Imagery (satelit)</option><option value="topo">Esri World Topographic</option><option value="st">Esri World Street</option></select>
+<h3>Catatan data</h3>
+<div class="note">Nilai di peta adalah <b>ringkasan hasil kajian yang sudah dipublikasikan</b> (DInSAR Sentinel-1, GNSS CORS Undip), bukan hasil pengolahan GIS baru dan <b>bukan deret waktu sejak 1990</b>. Periode pengamatan tiap lokasi tertera di popup (umumnya 2013–2023). Posisi lingkaran adalah perkiraan (±1–2 km). Untuk peta rinci sejak 1990, ganti larik <code>DATA</code> di kode dengan hasil analisis resmi Anda.</div>
+</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
+// lat, lon, laju (cm/th), periode, metode/sumber
+const DATA=[
+{n:"Desa Tugu, Sayung",la:-6.955,lo:110.478,r:10.68,p:"±2017–2019",s:"DInSAR Sentinel-1 (10,68 ± 1,63 cm/th); desa tertinggi dalam studi genangan rob Sayung"},
+{n:"Desa Timbulsloko, Sayung",la:-6.925,lo:110.487,r:8.71,p:"±2017–2019",s:"DInSAR Sentinel-1 (8,71 ± 1,78 cm/th)"},
+{n:"Desa Sayung, Sayung",la:-6.935,lo:110.508,r:8.35,p:"±2017–2019",s:"DInSAR Sentinel-1 (rerata 8,35 ± 1,39; titik tertinggi 12,88 cm/th)"},
+{n:"Desa Bedono, Sayung",la:-6.915,lo:110.455,r:7,p:"2015–2016",s:"Rahmawan dkk. 2016: 5–7 cm/th di Purwosari, Bedono, Sidogemah; Sayung hingga 8,4 cm/th"},
+{n:"Desa Pilangsari, Sayung",la:-6.948,lo:110.525,r:14,p:"2021–2023",s:"DInSAR: 7–21 cm/th di Sayung, terbesar di Pilangsari (nilai tengah rentang)"},
+{n:"Karangtengah (jalur tol, STA 20)",la:-6.935,lo:110.555,r:7.1,p:"Agu–Okt 2020",s:"DInSAR + UAV, tol Semarang–Demak: 7,1 ± 2,4 cm/th"},
+{n:"Karangtengah (rerata kecamatan)",la:-6.915,lo:110.585,r:2.83,p:"2018–2020",s:"Rerata kecamatan 2,83 cm/th (Salsabila dkk.)"},
+{n:"Kecamatan Demak (kota)",la:-6.89,lo:110.64,r:0.35,p:"2019–2021",s:"DInSAR Sentinel-1: rerata 0,35 ± 0,28 cm/th"}
+];
+const CL=[[0,3,"#ffe066","Rendah (< 3)"],[3,6,"#ff9f1c","Sedang (3–6)"],[6,10,"#e63946","Tinggi (6–10)"],[10,15,"#9d0208","Sangat tinggi (10–15)"],[15,99,"#6a00f4","Ekstrem (> 15)"]];
+const color=r=>(CL.find(c=>r>=c[0]&&r<c[1])||CL[0])[2];
 const E="https://server.arcgisonline.com/ArcGIS/rest/services/";
-const T=(n,o)=>L.tileLayer(E+n+"/MapServer/tile/{z}/{y}/{x}",Object.assign({maxZoom:19,maxNativeZoom:18,attribution:"Esri, Maxar, Earthstar Geographics, USDA, USGS, AeroGRID, IGN, GIS User Community"},o));
+const T=(n,o)=>L.tileLayer(E+n+"/MapServer/tile/{z}/{y}/{x}",Object.assign({maxZoom:19,maxNativeZoom:18,attribution:"Esri, Maxar, Earthstar Geographics, USDA, USGS, IGN, GIS User Community"},o));
 const bms={img:T("World_Imagery"),topo:T("World_Topo_Map"),st:T("World_Street_Map")};
-const labels=L.layer?T("Reference/World_Boundaries_and_Places",{pane:"shadowPane",maxNativeZoom:16}):null;
-const map=L.map("map",{zoomControl:true,maxZoom:19}).fitBounds([[-7.15,110.40],[-6.70,110.80]]);
-let base=bms.img.addTo(map); labels.addTo(map); L.control.scale({imperial:false}).addTo(map);
-document.getElementById("bm").onchange=e=>{map.removeLayer(base);base=bms[e.target.value].addTo(map);base.bringToBack()};
-document.getElementById("lab").onchange=e=>e.target.checked?labels.addTo(map):map.removeLayer(labels);
-
+const lab=T("Reference/World_Boundaries_and_Places",{maxNativeZoom:16,opacity:.95});
+const map=L.map("map",{zoomControl:false,maxZoom:19}).setView([-6.93,110.55],11);
+L.control.zoom({position:"bottomright"}).addTo(map);L.control.scale({imperial:false,position:"bottomright"}).addTo(map);
+let base=bms.img.addTo(map);lab.addTo(map);
+const zones=L.layerGroup().addTo(map),bound=L.layerGroup().addTo(map);
 const $=id=>document.getElementById(id);
-const stops=[[0,"#ffffb2"],[.2,"#fecc5c"],[.4,"#fd8d3c"],[.65,"#e31a1c"],[1,"#5a0a5e"]];
-function ramp(t){t=Math.max(0,Math.min(1,t));for(let i=1;i<stops.length;i++){if(t<=stops[i][0]){const a=stops[i-1],b=stops[i],k=(t-a[0])/(b[0]-a[0]);const p=h=>[1,3,5].map(j=>parseInt(h.substr(j,2),16));const x=p(a[1]),y=p(b[1]);return "rgb("+x.map((v,j)=>Math.round(v+(y[j]-v)*k)).join(",")+")"}}return stops[4][1]}
-let gj=null,years=[],year=0,vmax=100,timer=null;
-const nm=f=>f.properties.nama||f.properties.NAMOBJ||f.properties.name||"Titik";
-const val=(f,y)=>{const v=f.properties["cum_"+y];return v==null||v===""?null:+v};
-
-function spark(f){
- const pts=years.map(y=>val(f,y)).map((v,i)=>[i,v]).filter(p=>p[1]!=null); if(pts.length<2)return"";
- const w=190,h=44,mx=Math.max(...pts.map(p=>p[1]),1);
- const d=pts.map(p=>(p[0]/(years.length-1)*w).toFixed(1)+","+(h-p[1]/mx*(h-4)-2).toFixed(1)).join(" ");
- return `<svg width="${w}" height="${h}" style="margin-top:6px"><polyline points="${d}" fill="none" stroke="#e31a1c" stroke-width="2"/></svg><div class="row"><span>${years[0]}</span><span>${years[years.length-1]}</span></div>`;
-}
-function popup(f){
- const v=val(f,year),y0=years[0],last=years[years.length-1],vl=val(f,last);
- const rate=(vl!=null&&last>y0)?(vl/(last-y0)).toFixed(1):"–";
- return `<b>${nm(f)}</b><div class="kv"><span>Kumulatif ${y0}–${year}</span><b>${v==null?"–":v.toFixed(1)+" cm"}</b></div><div class="kv"><span>Rerata ${y0}–${last}</span><b>${rate} cm/th</b></div>${spark(f)}`;
-}
-function styleF(f){const v=val(f,year);return{color:"#fff",weight:v==null?0.5:1,fillColor:v==null?"#888":ramp(v/vmax),fillOpacity:+$("op").value,opacity:.9}}
-function draw(){
- if(!gj)return;
- $("yrv").textContent=year;
- gj.eachLayer(l=>{l.setStyle(styleF(l.feature)); if(l.setRadius)l.setRadius(7); if(l.isPopupOpen&&l.isPopupOpen())l.setPopupContent(popup(l.feature))});
- const vs=gj.getLayers().map(l=>val(l.feature,year)).filter(v=>v!=null);
- const mean=vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:0;
- $("stats").innerHTML=`<div class="kv"><span>Jumlah objek</span><b>${vs.length}</b></div><div class="kv"><span>Rata-rata</span><b>${mean.toFixed(1)} cm</b></div><div class="kv"><span>Maksimum</span><b>${vs.length?Math.max(...vs).toFixed(1):"–"} cm</b></div>`;
-}
-function load(data){
- if(gj)map.removeLayer(gj);
- const ks=new Set();(data.features||[]).forEach(f=>Object.keys(f.properties||{}).forEach(k=>{const m=k.match(/^cum_(\d{4})$/);if(m)ks.add(+m[1])}));
- years=[...ks].sort((a,b)=>a-b);
- if(!years.length){$("msg").style.display="block";$("msg").textContent="Atribut cum_YYYY (mis. cum_1990, cum_2000) tidak ditemukan pada data.";return}
- vmax=Math.max(10,...data.features.flatMap(f=>years.map(y=>val(f,y)||0)));
- vmax=Math.ceil(vmax/10)*10;
- gj=L.geoJSON(data,{pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:7}),onEachFeature:(f,l)=>l.bindPopup(()=>popup(f))}).addTo(map);
- try{map.fitBounds(gj.getBounds(),{padding:[30,30]})}catch(e){}
- year=years[years.length-1];
- const s=$("yr");s.min=years[0];s.max=year;s.value=year;s.step=1;
- s.oninput=e=>{year=nearest(+e.target.value);draw()};
- $("leg").style.background="linear-gradient(90deg,"+stops.map(s=>s[1]).join(",")+")";
- $("mid").textContent=(vmax/2)+" cm";$("max").textContent=vmax+" cm";
- $("msg").style.display="none";$("ctl").style.display="block";draw();
-}
-const nearest=v=>years.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);
-$("op").oninput=draw;
-$("play").onclick=()=>{
- if(timer){clearInterval(timer);timer=null;$("play").textContent="▶ Putar "+years[0]+"→";return}
- let i=0;$("play").textContent="⏸ Jeda";
- timer=setInterval(()=>{year=years[i];$("yr").value=year;draw();if(++i>=years.length){clearInterval(timer);timer=null;$("play").textContent="▶ Putar "+years[0]+"→"}},700);
-};
-$("load").onclick=()=>$("file").click();
-function readFile(f){const r=new FileReader();r.onload=()=>{try{load(JSON.parse(r.result))}catch(e){$("msg").style.display="block";$("msg").textContent="File bukan GeoJSON yang valid."}};r.readAsText(f)}
-$("file").onchange=e=>e.target.files[0]&&readFile(e.target.files[0]);
-addEventListener("dragover",e=>{e.preventDefault();$("drop").style.display="flex"});
-addEventListener("dragleave",e=>{if(!e.relatedTarget)$("drop").style.display="none"});
-addEventListener("drop",e=>{e.preventDefault();$("drop").style.display="none";e.dataTransfer.files[0]&&readFile(e.dataTransfer.files[0])});
-$("tpl").onclick=()=>{
- const t={type:"FeatureCollection",features:[{type:"Feature",properties:{nama:"Contoh titik (ganti dengan data Anda)",cum_1990:0,cum_2000:null,cum_2010:null,cum_2020:null},geometry:{type:"Point",coordinates:[110.52,-6.91]}}]};
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(t,null,2)],{type:"application/json"}));a.download="templat_penurunan_demak.geojson";a.click();
-};
-fetch("penurunan_demak.geojson").then(r=>r.ok?r.json():null).then(d=>d&&load(d)).catch(()=>{});
+$("leg").innerHTML=CL.map(c=>`<div class="cl"><i style="background:${c[2]}"></i>${c[3]}</div>`).join("");
+const markers=[];
+DATA.forEach((d,i)=>{
+ const c=color(d.r),rad=500+Math.min(d.r,15)*130;
+ const halo=L.circle([d.la,d.lo],{radius:rad*1.7,stroke:false,fillColor:c,fillOpacity:.18}).addTo(zones);
+ const circ=L.circle([d.la,d.lo],{radius:rad,color:"#fff",weight:2,fillColor:c,fillOpacity:.55}).addTo(zones);
+ L.marker([d.la,d.lo],{icon:L.divIcon({className:"lb",html:`<span>${d.r}</span>`,iconSize:[0,0]}),interactive:false}).addTo(zones);
+ circ.bindPopup(`<div class="pp"><b>${d.n}</b><div class="r" style="color:${c}">${d.r} cm/tahun</div>Periode: ${d.p}<small>${d.s}</small></div>`);
+ markers.push(circ);
+});
+$("list").innerHTML=[...DATA.keys()].sort((a,b)=>DATA[b].r-DATA[a].r).map(i=>{const d=DATA[i];return `<div class="item" data-i="${i}"><i style="background:${color(d.r)}"></i><div>${d.n}<small>${d.p}</small></div><b>${d.r}</b></div>`}).join("");
+document.querySelectorAll(".item").forEach(el=>el.onclick=()=>{const i=+el.dataset.i;map.flyTo([DATA[i].la,DATA[i].lo],14);markers[i].openPopup()});
+$("cz").onchange=e=>e.target.checked?zones.addTo(map):map.removeLayer(zones);
+$("cb").onchange=e=>e.target.checked?bound.addTo(map):map.removeLayer(bound);
+$("cl").onchange=e=>e.target.checked?lab.addTo(map):map.removeLayer(lab);
+$("bm").onchange=e=>{map.removeLayer(base);base=bms[e.target.value].addTo(map);base.bringToBack()};
+// batas administrasi dari OpenStreetMap (Nominatim) — memerlukan internet
+fetch("https://nominatim.openstreetmap.org/search?q=Kabupaten+Demak&countrycodes=id&polygon_geojson=1&format=jsonv2&limit=5")
+ .then(r=>r.json()).then(a=>{
+  const f=a.find(x=>x.geojson&&/Polygon/.test(x.geojson.type)&&/Demak/i.test(x.display_name));
+  if(!f)return;
+  const g=L.geoJSON(f.geojson,{style:{color:"#4cc9f0",weight:3,dashArray:"8 6",fill:false}}).addTo(bound);
+  map.fitBounds(g.getBounds(),{padding:[20,20]});
+ }).catch(()=>{});
 </script>
 </body>
 </html>
