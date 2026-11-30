@@ -55,6 +55,72 @@
       background: #091322;
     }
 
+    /* Overlay pembanding citra historis 1990-an/2000-an vs 2026 */
+    #historicalSplitOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 250;
+      pointer-events: none;
+      overflow: hidden;
+      display: none;
+    }
+
+    /* Pola rekonstruksi daratan & tambak historis era 1990-an/2000-an */
+    .historical-reconstructed-canvas {
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(234, 179, 8, 0.14) 0px,
+          rgba(234, 179, 8, 0.14) 18px,
+          rgba(21, 128, 61, 0.16) 18px,
+          rgba(21, 128, 61, 0.16) 36px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(161, 98, 7, 0.12) 0px,
+          rgba(161, 98, 7, 0.12) 24px,
+          rgba(16, 185, 129, 0.1) 24px,
+          rgba(16, 185, 129, 0.1) 48px
+        ),
+        radial-gradient(circle at 65% 48%, rgba(34, 197, 94, 0.22), rgba(15, 23, 42, 0.45));
+      mix-blend-mode: screen;
+    }
+
+    /* Garis pembagi interaktif swipe historis */
+    #swipeDivider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: #38bdf8;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+      z-index: 260;
+      pointer-events: none;
+      display: none;
+    }
+
+    #swipeHandle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+    }
+
     /* Kustomisasi scrollbar halus untuk panel samping */
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
@@ -130,19 +196,32 @@
   <div class="relative flex-1 h-full w-full">
     <div id="map" aria-label="Peta Interaktif Pesisir Kabupaten Demak"></div>
 
+    <!-- Overlay Komparasi Historis (1990-an/2000-an vs 2026) -->
+    <div id="historicalSplitOverlay" aria-hidden="true">
+      <div id="historicalClipLayer" class="w-full h-full relative" style="clip-path: inset(0 50% 0 0);">
+        <div class="historical-reconstructed-canvas"></div>
+        <div class="absolute top-24 left-4 bg-amber-950/90 border border-amber-400/60 text-amber-200 text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-lg">
+          Rekonstruksi Referensi Era 1990-an / 2000-an (Sabuk Tambak &amp; Daratan Maju)
+        </div>
+      </div>
+    </div>
+    <div id="swipeDivider" aria-hidden="true">
+      <div id="swipeHandle">↔</div>
+    </div>
+
     <!-- Header Melayang di Kiri Atas -->
     <header class="absolute top-3 left-3 right-3 lg:right-auto lg:max-w-xl z-[400] pointer-events-none">
       <div class="pointer-events-auto bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl px-4 py-3 shadow-2xl flex items-start justify-between gap-3">
         <div>
           <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-sky-400 mb-0.5">
             <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-            Analisis Spasial Pesisir Pantura • Demak
+            Komparasi Historis (1990-an/2000-an vs 2026) • Demak
           </div>
           <h1 class="text-sm sm:text-base font-bold text-white leading-snug">
             Abrasi Permanen, Hilangnya Tambak &amp; Adaptasi Pesisir Demak
           </h1>
           <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">
-            Fokus Sayung (Timbulsloko, Bedono, Sriwulan), Karangtengah &amp; Bonang • Citra ESRI World Imagery
+            Fokus Sayung (Timbulsloko, Bedono, Sriwulan), Karangtengah &amp; Bonang • Citra ESRI World Imagery 2026
           </p>
         </div>
 
@@ -163,10 +242,10 @@
     </header>
 
     <!-- Kontrol Layer Citra Satelit & Opasitas di Kiri Bawah -->
-    <div class="absolute bottom-4 left-3 z-[400] max-w-[calc(100vw-24px)] sm:max-w-sm">
+    <div class="absolute bottom-4 left-3 z-[400] max-w-[calc(100vw-24px)] sm:max-w-sm max-h-[68vh] overflow-y-auto custom-scroll">
       <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3 shadow-xl space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Kontrol Layer &amp; Citra</span>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Kontrol Layer, Historis &amp; Citra</span>
           <button
             id="resetViewBtn"
             type="button"
@@ -174,6 +253,45 @@
           >
             Reset Pandangan Demak
           </button>
+        </div>
+
+        <!-- Mode Komparasi Historis 1990-an/2000-an vs 2026 -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-amber-300">Komparasi Historis (1990-an/2000-an vs 2026)</span>
+            <select
+              id="historicalEraSelect"
+              aria-label="Pilih Era Historis Referensi"
+              class="bg-slate-800 border border-slate-700 text-[11px] text-slate-100 rounded-lg px-2 py-1 outline-none cursor-pointer"
+            >
+              <option value="OFF">2026 Saja (ESRI)</option>
+              <option value="1995">Rekonstruksi 1990-an (1995)</option>
+              <option value="2005">Rekonstruksi 2000-an (2005)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 text-[11px]">
+            <label class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 px-2 py-1 rounded-lg cursor-pointer">
+              <input id="toggleHistoricalShoreline" type="checkbox" checked class="rounded accent-amber-400 cursor-pointer" />
+              <span class="text-slate-200">Garis Pantai &amp; Tambak 90-an/00-an</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 px-2 py-1 rounded-lg cursor-pointer">
+              <input id="toggleSwipeMode" type="checkbox" class="rounded accent-sky-400 cursor-pointer" />
+              <span class="text-slate-200">Mode Split/Swipe</span>
+            </label>
+          </div>
+
+          <div id="swipeSliderWrap" class="hidden space-y-1 pt-1">
+            <div class="flex justify-between text-[10px] text-slate-300">
+              <span>Geser Pembanding Historis vs 2026</span>
+              <span id="swipeSplitValue" class="font-semibold text-sky-400">50%</span>
+            </div>
+            <input id="swipeSplitSlider" type="range" min="5" max="95" value="50" class="w-full clean-slider" />
+          </div>
+
+          <p class="text-[10px] leading-snug text-slate-400">
+            *Garis &amp; zona 1990-an/2000-an adalah <strong>rekonstruksi geospasial referensi</strong> berbasis pola kemunduran garis pantai pesisir Demak untuk membantu verifikasi lapangan terhadap citra satelit ESRI 2026.
+          </p>
         </div>
 
         <!-- Toggle Overlay ESRI Reference (Batas & Label) -->
@@ -214,7 +332,7 @@
         <div class="pt-1 border-t border-slate-800 grid grid-cols-1 gap-1 text-[11px] text-slate-300">
           <div class="flex items-center gap-2">
             <span class="w-3 h-3 rounded-full bg-rose-500 border border-white shrink-0"></span>
-            <span>Abrasi Permanen / Daratan Hilang Jadi Lautan</span>
+            <span>Abrasi Permanen (Bekas Tambak/Daratan Jadi Perairan 2026)</span>
           </div>
           <div class="flex items-center gap-2">
             <span class="w-3 h-3 rounded-full bg-amber-400 border border-white shrink-0"></span>
@@ -223,6 +341,10 @@
           <div class="flex items-center gap-2">
             <span class="w-3 h-3 rounded-full bg-emerald-400 border border-white shrink-0"></span>
             <span>Pemukiman Pesisir &amp; Sabuk Mangrove / Adaptasi</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-0.5 border-t-2 border-dashed border-amber-300 shrink-0"></span>
+            <span class="text-amber-200/90">Garis Pantai &amp; Batas Tambak Historis (Rekonstruksi 1990-an/2000-an)</span>
           </div>
         </div>
       </div>
@@ -361,13 +483,20 @@
     <div id="tabMethodologyContent" class="hidden flex-1 overflow-y-auto custom-scroll p-4 space-y-3.5 text-xs leading-relaxed text-slate-300">
       <div class="bg-amber-950/40 border border-amber-500/40 rounded-2xl p-3.5 space-y-1.5">
         <div class="font-bold text-amber-300 text-xs flex items-center gap-1.5">
-          <span>⚠️</span> Catatan Metodologi &amp; Verifikasi Lapangan
+          <span>⚠️</span> Transparansi Data Historis (1990-an/2000-an) &amp; Verifikasi Lapangan
         </div>
         <p class="text-amber-100/90">
-          Koordinat titik dan delineasi poligon/radius zona pada peta ini bersifat <strong>indikatif analitis</strong> untuk keperluan eksplorasi spasial, pemetaan isu ketahanan pesisir, dan perancangan liputan lapangan di Kabupaten Demak (Sayung, Karangtengah, dan Bonang).
+          Seluruh garis pantai historis, delineasi bekas sabuk tambak era 1990-an/2000-an, serta poligon dan titik koordinat (-6.88 hingga -6.96 LS, 110.48 hingga 110.65 BT) pada aplikasi ini merupakan <strong>rekonstruksi geospasial referensi dan analisis indikatif</strong> berdasarkan pola perubahan garis pantai pesisir Kabupaten Demak untuk membantu komparasi visual terhadap citra satelit ESRI World Imagery (2026) serta perancangan verifikasi lapangan.
         </p>
         <p class="text-amber-100/90">
-          Seluruh batas garis pantai mundur, luasan tambak yang berubah menjadi genangan terbuka, serta titik infrastruktur adaptasi <strong>wajib diverifikasi</strong> menggunakan data geospasial resmi (BIG/Rupa Bumi Indonesia, citra satelit resolusi tinggi multi-waktu, peta zonasi RZWP3K/RTRW, dan survei lapangan langsung bersama warga/pemerintah desa).
+          Untuk publikasi resmi, perencanaan teknis, maupun laporan investigasi, seluruh batas garis pantai mundur, luasan tambak yang berubah menjadi genangan terbuka/perairan laut pada 2026, serta infrastruktur adaptasi <strong>wajib diverifikasi</strong> menggunakan citra satelit historis arsip (Landsat/SPOT/citra komersial), peta RBI/BIG, peta zonasi pesisir, dan observasi lapangan langsung.
+        </p>
+      </div>
+
+      <div class="bg-slate-800/60 border border-slate-700/70 rounded-2xl p-3.5 space-y-2">
+        <h3 class="font-semibold text-white text-xs">1. Kalibrasi Zona Abrasi Permanen &amp; Bekas Tambak</h3>
+        <p>
+          Poligon kategori <strong>Abrasi Permanen</strong> dipusatkan pada koridor pesisir yang pada citra satelit modern menunjukkan bekas petak tambak, pematang, dan sempadan daratan yang telah tergerus atau menyatu dengan genangan laut terbuka—khususnya di pesisir Sayung (Timbulsloko, Bedono, Sriwulan, pesisir utara Sayung) hingga Karangtengah dan Bonang—bukan di daratan kering yang masih utuh.
         </p>
       </div>
 
@@ -411,134 +540,181 @@
 
   <script>
     /**
-     * Data Analisis Pesisir Kabupaten Demak
-     * Catatan: Koordinat dan zona poligon/radius bersifat indikatif untuk analisis awal dan verifikasi lapangan.
+     * Rekonstruksi Garis Pantai & Perkiraan Sabuk Tambak Historis Era 1990-an / 2000-an (Referensi)
+     * Menggambarkan posisi garis pantai yang lebih maju ke arah Laut Jawa sebelum abrasi dan rob kronis meluas.
+     */
+    const HISTORICAL_BASELINES = {
+      '1995': {
+        label: 'Era 1990-an (Rekonstruksi Referensi ~1995)',
+        shoreline: [
+          [-6.854, 110.608],
+          [-6.876, 110.588],
+          [-6.898, 110.566],
+          [-6.912, 110.542],
+          [-6.926, 110.514],
+          [-6.940, 110.488]
+        ],
+        formerPondBelt: [
+          [-6.858, 110.614],
+          [-6.880, 110.594],
+          [-6.903, 110.573],
+          [-6.918, 110.549],
+          [-6.932, 110.521],
+          [-6.946, 110.494],
+          [-6.955, 110.502],
+          [-6.942, 110.530],
+          [-6.928, 110.558],
+          [-6.914, 110.582],
+          [-6.891, 110.604],
+          [-6.868, 110.622]
+        ]
+      },
+      '2005': {
+        label: 'Era 2000-an (Rekonstruksi Referensi ~2005)',
+        shoreline: [
+          [-6.861, 110.615],
+          [-6.883, 110.595],
+          [-6.906, 110.574],
+          [-6.920, 110.550],
+          [-6.934, 110.522],
+          [-6.948, 110.496]
+        ],
+        formerPondBelt: [
+          [-6.865, 110.620],
+          [-6.887, 110.600],
+          [-6.911, 110.580],
+          [-6.925, 110.556],
+          [-6.939, 110.528],
+          [-6.952, 110.501],
+          [-6.958, 110.509],
+          [-6.946, 110.536],
+          [-6.932, 110.564],
+          [-6.918, 110.588],
+          [-6.895, 110.610],
+          [-6.874, 110.627]
+        ]
+      }
+    };
+
+    /**
+     * Data Analisis Pesisir Kabupaten Demak (Terkalibrasi pada -6.88 hingga -6.96 LS, 110.48 hingga 110.65 BT)
+     * Poligon ABRASI_PERMANEN diarahkan tepat ke bekas sabuk tambak & sempadan pesisir yang menjadi genangan/perairan terbuka pada 2026.
      */
     const DEMAK_ZONES = [
       {
         id: 'timbulsloko-abrasi',
-        name: 'Timbulsloko — Koridor Abrasi & Lautan Masuk',
+        name: 'Timbulsloko — Bekas Tambak & Daratan Jadi Lautan (2026)',
         kecamatan: 'Kecamatan Sayung',
         desa: 'Desa Timbulsloko',
         category: 'ABRASI_PERMANEN',
         categoryLabel: 'Abrasi Permanen / Daratan Hilang Jadi Lautan',
         color: '#f43f5e',
-        coords: [-6.925, 110.562],
+        coords: [-6.914, 110.552],
         polygon: [
-          [-6.918, 110.556],
-          [-6.921, 110.569],
-          [-6.931, 110.568],
-          [-6.929, 110.554]
+          [-6.907, 110.542],
+          [-6.910, 110.563],
+          [-6.921, 110.561],
+          [-6.919, 110.540]
         ],
-        landStatus: 'Daratan pesisir & batas sempadan pantai tergerus abrasi; sebagian bekas lahan darat/tambak telah menyatu dengan genangan laut terbuka saat pasang.',
-        coastalChange: 'Garis pantai mundur signifikan dalam beberapa dekade terakhir akibat kombinasi energi gelombang Laut Jawa, hilangnya sabuk vegetasi alami, dan penurunan muka tanah.',
-        livelihoodImpact: 'Banyak warga kehilangan lahan tambak dan tegalan produktif; sebagian beralih menjadi nelayan kecil, pencari hasil laut harian (kerang, udang, kepiting), atau pekerja harian, sementara warga lansia menghadapi keterbatasan pilihan kerja baru.',
-        verificationNote: 'Koordinat indikatif sekitar -6.925, 110.562. Perlu overlay citra satelit multi-tahun (mis. 2010–2026) dan delineasi batas desa Timbulsloko di lapangan.'
-      },
-      {
-        id: 'timbulsloko-adaptasi',
-        name: 'Timbulsloko — Sabuk Mangrove & Adaptasi NbS',
-        kecamatan: 'Kecamatan Sayung',
-        desa: 'Desa Timbulsloko',
-        category: 'PEMUKIMAN_ADAPTASI',
-        categoryLabel: 'Pemukiman Pesisir & Sabuk Mangrove / Adaptasi',
-        color: '#34d399',
-        coords: [-6.928, 110.565],
-        radiusMeters: 420,
-        landStatus: 'Kawasan permukiman pesisir terdampak rob kronis yang berdampingan dengan upaya rehabilitasi sabuk mangrove dan struktur pemecah gelombang/hexbrick.',
-        coastalChange: 'Pendekatan berbasis alam (Nature-Based Solutions) dan penahan gelombang diupayakan meredam limpasan pasang serta menjebak sedimen di garis pantai.',
-        livelihoodImpact: 'Upaya pemulihan ekosistem pesisir diarahkan untuk menjaga ruang hidup dan potensi perikanan/ekowisata kecil, namun warga tetap menanggung biaya penyesuaian rumah dan transisi mata pencaharian.',
-        verificationNote: 'Titik indikatif di sekitar permukiman & zona adaptasi Timbulsloko (-6.928, 110.565). Verifikasi titik tanam mangrove, struktur hexbrick, dan batas permukiman aktif.'
+        landStatus: 'Area bekas tambak dan daratan pesisir di depan Timbulsloko yang pada citra 2026 telah tergerus abrasi dan berubah menjadi genangan laut/perairan terbuka.',
+        coastalChange: 'Dibandingkan rekonstruksi garis pantai 1990-an/2000-an yang lebih maju ke utara, daratan penyangga dan petak tambak terdepan hilang akibat gelombang pasang dan penurunan muka tanah.',
+        livelihoodImpact: 'Hilangnya tambak produktif memaksa warga beralih menjadi nelayan kecil, pencari kerang/kepiting/udang harian, atau pekerja harian, sementara warga lansia menghadapi keterbatasan akses pekerjaan baru.',
+        verificationNote: 'Koordinat indikatif bekas tambak/pesisir Timbulsloko (-6.914, 110.552). Bandingkan citra satelit arsip 1990-an/2000-an dengan ESRI 2026 dan verifikasi batas petak tambak hilang di lapangan.'
       },
       {
         id: 'bedono-abrasi-tambak',
-        name: 'Bedono — Genangan Terbuka & Tambak Hilang',
+        name: 'Bedono — Bekas Tambak Terendam & Garis Pantai Mundur',
         kecamatan: 'Kecamatan Sayung',
         desa: 'Desa Bedono',
-        category: 'TAMBAK_HILANG',
-        categoryLabel: 'Tambak & Lahan Budidaya Terendam / Hilang',
-        color: '#fbbf24',
-        coords: [-6.942, 110.548],
+        category: 'ABRASI_PERMANEN',
+        categoryLabel: 'Abrasi Permanen / Daratan Hilang Jadi Lautan',
+        color: '#f43f5e',
+        coords: [-6.925, 110.531],
         polygon: [
-          [-6.935, 110.541],
-          [-6.937, 110.555],
-          [-6.948, 110.553],
-          [-6.946, 110.539]
+          [-6.918, 110.520],
+          [-6.921, 110.542],
+          [-6.932, 110.540],
+          [-6.929, 110.518]
         ],
-        landStatus: 'Hamparan tambak dan lahan budidaya pesisir di sekitar Bedono banyak tergenang air laut/rob berkepanjangan hingga menyerupai perairan terbuka.',
-        coastalChange: 'Abrasi dan genangan rob berulang menggerus pematang tambak, mengubah tata air payau, serta menyulitkan akses darat ke sejumlah dusun/area budidaya.',
-        livelihoodImpact: 'Pergeseran mata pencaharian dari petani/petambak menuju nelayan (termasuk budidaya kerang hijau), buruh serabutan, atau pekerja sektor informal, dengan pendapatan yang fluktuatif saat cuaca buruk.',
-        verificationNote: 'Koordinat indikatif sekitar -6.942, 110.548. Perlu pengecekan status kepemilikan tambak, pematang yang rusak, dan akses warga di Desa Bedono.'
+        landStatus: 'Hamparan bekas tambak dan lahan pesisir di sekitar koridor Bedono yang tergenang pasang laut permanen serta tergerus abrasi hingga menyatu dengan perairan pesisir.',
+        coastalChange: 'Pematang tambak dan daratan pesisir terputus serta mundur dari garis pantai historis 1990-an/2000-an, mengubah lanskap budidaya menjadi perairan terbuka.',
+        livelihoodImpact: 'Petambak dan petani pesisir beralih profesi menjadi nelayan (termasuk budidaya kerang hijau), buruh serabutan, atau pekerja informal/industri dengan pendapatan yang rentan cuaca laut.',
+        verificationNote: 'Koordinat indikatif sekitar -6.925, 110.531. Verifikasi bekas petak tambak yang tenggelam, sisa pematang, dan jalur akses warga Bedono pada 2026.'
       },
       {
         id: 'sriwulan-pesisir-rob',
-        name: 'Sriwulan — Pesisir Barat Sayung & Tambak Tertekan',
+        name: 'Sriwulan — Tambak Pesisir Barat Sayung Terendam',
         kecamatan: 'Kecamatan Sayung',
         desa: 'Desa Sriwulan',
         category: 'TAMBAK_HILANG',
         categoryLabel: 'Tambak & Lahan Budidaya Terendam / Hilang',
         color: '#fbbf24',
-        coords: [-6.952, 110.525],
+        coords: [-6.939, 110.506],
         polygon: [
-          [-6.946, 110.518],
-          [-6.948, 110.532],
-          [-6.958, 110.530],
-          [-6.956, 110.516]
+          [-6.933, 110.495],
+          [-6.935, 110.516],
+          [-6.946, 110.514],
+          [-6.944, 110.493]
         ],
-        landStatus: 'Kawasan pesisir barat Kecamatan Sayung dengan kombinasi tambak, muara/saluran pesisir, dan permukiman yang rentan genangan pasang laut serta limpasan.',
-        coastalChange: 'Intrusi air laut dan pasang tinggi menekan lahan budidaya serta mengubah dinamika garis pantai dan saluran air di sisi barat Sayung.',
-        livelihoodImpact: 'Petambak dan nelayan kecil menghadapi ketidakpastian siklus panen dan melaut, sehingga banyak rumah tangga mengombinasikan pekerjaan harian atau usaha mikro lokal.',
-        verificationNote: 'Koordinat indikatif sekitar -6.952, 110.525. Verifikasi batas administrasi Desa Sriwulan, kondisi tambak aktif, dan saluran pesisir.'
+        landStatus: 'Kawasan tambak dan lahan budidaya pesisir barat Sayung dekat Sriwulan yang mengalami genangan rob berulang, intrusi air laut, dan penyempitan lahan efektif.',
+        coastalChange: 'Pasang tinggi, penurunan muka tanah, dan dinamika muara/saluran pesisir membuat sebagian area tambak sulit dikeringkan secara optimal.',
+        livelihoodImpact: 'Siklus budidaya dan hasil panen petambak maupun nelayan kecil menjadi kurang menentu, mendorong rumah tangga merangkap pekerjaan harian atau usaha skala kecil.',
+        verificationNote: 'Koordinat indikatif sekitar -6.939, 110.506. Perlu pengecekan batas administrasi Desa Sriwulan, tambak yang masih aktif, dan titik genangan rob.'
       },
       {
-        id: 'sayung-utara-abrasi',
-        name: 'Koridor Abrasi Utara Sayung — Lautan Tergerus',
+        id: 'timbulsloko-adaptasi',
+        name: 'Timbulsloko — Permukiman Pesisir, Hexbrick & Mangrove',
         kecamatan: 'Kecamatan Sayung',
-        desa: 'Koridor Pesisir Utara Sayung',
-        category: 'ABRASI_PERMANEN',
-        categoryLabel: 'Abrasi Permanen / Daratan Hilang Jadi Lautan',
-        color: '#f43f5e',
-        coords: [-6.912, 110.578],
-        radiusMeters: 520,
-        landStatus: 'Zona pesisir terdepan di bagian utara Sayung yang mengalami tekanan abrasi dan genangan terbuka akibat paparan langsung gelombang Laut Jawa.',
-        coastalChange: 'Hilangnya daratan penyangga dan menyusutnya lahan pesisir membuat batas antara laut dan daratan lama menjadi kabur pada saat pasang purnama.',
-        livelihoodImpact: 'Menyempitnya ruang budidaya tambak pesisir dan meningkatnya risiko kerusakan sarana tangkap/tambatan perahu mendorong warga mencari alternatif penghasilan di daratan.',
-        verificationNote: 'Titik indikatif di koridor utara Sayung (-6.912, 110.578). Perlu verifikasi garis pantai aktual dan data abrasi kecamatan.'
-      },
-      {
-        id: 'karangtengah-pesisir',
-        name: 'Pesisir Karangtengah — Genangan Rob & Lahan Pesisir',
-        kecamatan: 'Kecamatan Karangtengah',
-        desa: 'Koridor Pesisir Karangtengah',
+        desa: 'Desa Timbulsloko',
         category: 'PEMUKIMAN_ADAPTASI',
         categoryLabel: 'Pemukiman Pesisir & Sabuk Mangrove / Adaptasi',
         color: '#34d399',
-        coords: [-6.892, 110.602],
-        radiusMeters: 550,
-        landStatus: 'Wilayah pesisir Kecamatan Karangtengah dengan permukiman, lahan pertanian/tambak pesisir, dan infrastruktur yang beririsan dengan rob serta genangan air.',
-        coastalChange: 'Kombinasi pasang surut air laut, penurunan muka tanah, dan limpasan air memengaruhi genangan di area rendah serta perlunya penataan drainase/ruang pesisir.',
-        livelihoodImpact: 'Warga menyeimbangkan sektor pertanian/tambak, perdagangan, dan pekerjaan harian/industri sekitar sambil beradaptasi dengan biaya perawatan rumah dan akses jalan.',
-        verificationNote: 'Koordinat indikatif di pesisir Kecamatan Karangtengah (-6.892, 110.602). Perlu pemetaan desa pesisir spesifik dan titik genangan di lapangan.'
+        coords: [-6.921, 110.558],
+        radiusMeters: 380,
+        landStatus: 'Permukiman pesisir Timbulsloko di sisi daratan yang bertahan dengan peninggian rumah/akses serta berdampingan dengan rehabilitasi mangrove dan struktur hexbrick.',
+        coastalChange: 'Penanaman sabuk mangrove dan pemasangan pemecah gelombang/hexbrick berupaya meredam energi gelombang serta menahan laju abrasi lanjutan ke permukiman.',
+        livelihoodImpact: 'Membantu menjaga ruang tinggal dan potensi hasil laut/ekowisata skala kecil, namun warga tetap menanggung biaya penyesuaian hunian dan mencari sumber nafkah alternatif.',
+        verificationNote: 'Titik indikatif sekitar -6.921, 110.558. Verifikasi lokasi sabuk mangrove, struktur hexbrick, dan batas permukiman warga di lapangan.'
+      },
+      {
+        id: 'karangtengah-pesisir',
+        name: 'Pesisir Karangtengah — Tambak & Genangan Pesisir',
+        kecamatan: 'Kecamatan Karangtengah',
+        desa: 'Koridor Pesisir Karangtengah',
+        category: 'TAMBAK_HILANG',
+        categoryLabel: 'Tambak & Lahan Budidaya Terendam / Hilang',
+        color: '#fbbf24',
+        coords: [-6.892, 110.584],
+        polygon: [
+          [-6.885, 110.574],
+          [-6.888, 110.594],
+          [-6.899, 110.592],
+          [-6.896, 110.572]
+        ],
+        landStatus: 'Koridor tambak dan lahan pesisir Kecamatan Karangtengah yang tertekan pasang surut air laut, genangan rob, serta perubahan tata air pesisir.',
+        coastalChange: 'Kombinasi penurunan muka tanah dan pasang laut memengaruhi genangan pada tambak serta area rendah di sekitar pesisir Karangtengah.',
+        livelihoodImpact: 'Warga mengombinasikan usaha tambak/pertanian pesisir, perdagangan, dan pekerjaan harian/industri sekitar sambil menanggung biaya adaptasi fisik.',
+        verificationNote: 'Koordinat indikatif sekitar -6.892, 110.584. Verifikasi desa pesisir spesifik di Karangtengah serta kondisi tambak dan genangan terkini.'
       },
       {
         id: 'bonang-abrasi-tambak',
-        name: 'Pesisir Bonang — Abrasi & Tambak Pesisir Timur',
+        name: 'Pesisir Bonang — Bekas Tambak Tergerus Abrasi Utara',
         kecamatan: 'Kecamatan Bonang',
         desa: 'Koridor Pesisir Bonang',
         category: 'ABRASI_PERMANEN',
         categoryLabel: 'Abrasi Permanen / Daratan Hilang Jadi Lautan',
         color: '#f43f5e',
-        coords: [-6.868, 110.625],
+        coords: [-6.868, 110.608],
         polygon: [
-          [-6.861, 110.618],
-          [-6.863, 110.632],
-          [-6.874, 110.630],
-          [-6.872, 110.616]
+          [-6.861, 110.598],
+          [-6.864, 110.618],
+          [-6.875, 110.616],
+          [-6.872, 110.596]
         ],
-        landStatus: 'Bagian pesisir Kecamatan Bonang yang menghadapi abrasi pantai dan genangan pada kawasan tambak serta sempadan pesisir utara Demak.',
-        coastalChange: 'Pengikisan pantai dan pasang laut tinggi mengancam pematang tambak dan daratan pesisir, menuntut perlindungan garis pantai serta pengelolaan vegetasi pesisir.',
-        livelihoodImpact: 'Berpotensi mengurangi luas tambak produktif dan memengaruhi pendapatan petambak serta nelayan pesisir, mendorong diversifikasi usaha keluarga.',
-        verificationNote: 'Koordinat indikatif di pesisir Kecamatan Bonang (-6.868, 110.625). Perlu verifikasi lapangan mengenai desa terdampak abrasi dan kondisi tambak.'
+        landStatus: 'Bagian pesisir utara Kecamatan Bonang tempat area tambak dan sempadan pantai tergerus abrasi serta tergenang air laut.',
+        coastalChange: 'Pengikisan garis pantai dan pasang tinggi menggerus daratan/pematang tambak dibandingkan posisi garis pantai historis 1990-an/2000-an.',
+        livelihoodImpact: 'Menyusutnya lahan tambak memengaruhi pendapatan petambak dan nelayan pesisir, mendorong diversifikasi pekerjaan di daratan maupun sektor jasa/harian.',
+        verificationNote: 'Koordinat indikatif sekitar -6.868, 110.608. Verifikasi lapangan mengenai desa terdampak abrasi, kondisi tambak hilang, dan pelindung pantai.'
       }
     ];
 
@@ -550,6 +726,10 @@
       satOpacity: 1.0,
       zoneOpacity: 0.85,
       showZones: true,
+      historicalEra: '1995', // 'OFF' | '1995' | '2005'
+      showHistoricalShoreline: true,
+      swipeMode: false,
+      swipePercent: 50,
       panelOpen: true,
       activeTab: 'analysis'
     };
@@ -559,6 +739,8 @@
     let esriImageryLayer;
     let esriBoundariesLayer;
     let esriTransportLayer;
+    let historicalShorelinePolyline = null;
+    let historicalPondPolygon = null;
     const zoneLayersMap = new Map(); // id -> { marker, shape }
 
     /**
@@ -566,7 +748,7 @@
      */
     function initMap() {
       map = L.map('map', {
-        center: [-6.915, 110.568],
+        center: [-6.912, 110.555],
         zoom: 12,
         minZoom: 10,
         maxZoom: 18,
@@ -576,7 +758,7 @@
       // Kontrol zoom diletakkan di kanan atas agar tidak bentrok dengan panel kiri
       L.control.zoom({ position: 'topright' }).addTo(map);
 
-      // Peta dasar utama: ESRI World Imagery (Citra Satelit)
+      // Peta dasar utama: ESRI World Imagery (Citra Satelit 2026)
       esriImageryLayer = L.tileLayer(
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
         {
@@ -586,9 +768,8 @@
         }
       ).addTo(map);
 
-      // Penanganan error tile jika koneksi terputus atau server lambat
       esriImageryLayer.on('tileerror', () => {
-        // Dibiarkan tenang agar tidak memunculkan pop-up mengganggu; tile fallback ditangani Leaflet
+        // Dibiarkan tenang agar tidak memunculkan pop-up mengganggu
       });
 
       // Layer opsional 1: Batas & Tempat (ESRI Reference World Boundaries and Places)
@@ -611,10 +792,71 @@
         }
       );
 
-      // Membangun seluruh marker dan zona poligon/radius
+      // Membangun layer rekonstruksi historis 1990-an/2000-an, marker, dan zona poligon/radius
+      buildHistoricalLayers();
       buildAnalysisLayers();
       bindUIEvents();
+      syncHistoricalOverlay();
       renderAll();
+    }
+
+    /**
+     * Membangun garis pantai historis dan perkiraan sabuk tambak 1990-an / 2000-an (rekonstruksi referensi)
+     */
+    function buildHistoricalLayers() {
+      historicalShorelinePolyline = L.polyline([], {
+        color: '#facc15',
+        weight: 3,
+        dashArray: '8, 6',
+        opacity: 0.95
+      }).bindTooltip('Garis Pantai Historis (Rekonstruksi Referensi 1990-an/2000-an)', {
+        sticky: true
+      });
+
+      historicalPondPolygon = L.polygon([], {
+        color: '#eab308',
+        weight: 1.5,
+        dashArray: '4, 4',
+        fillColor: '#eab308',
+        fillOpacity: 0.16
+      }).bindTooltip('Perkiraan Sabuk Tambak & Daratan Pesisir Historis (Rekonstruksi Referensi)', {
+        sticky: true
+      });
+    }
+
+    /**
+     * Memperbarui tampilan garis pantai historis 1990-an/2000-an serta mode split/swipe
+     */
+    function syncHistoricalOverlay() {
+      const splitOverlay = document.getElementById('historicalSplitOverlay');
+      const clipLayer = document.getElementById('historicalClipLayer');
+      const swipeDivider = document.getElementById('swipeDivider');
+      const swipeSliderWrap = document.getElementById('swipeSliderWrap');
+
+      const activeEra = HISTORICAL_BASELINES[state.historicalEra];
+
+      if (activeEra && state.showHistoricalShoreline) {
+        historicalShorelinePolyline.setLatLngs(activeEra.shoreline);
+        historicalPondPolygon.setLatLngs([activeEra.formerPondBelt]);
+        if (!map.hasLayer(historicalPondPolygon)) historicalPondPolygon.addTo(map);
+        if (!map.hasLayer(historicalShorelinePolyline)) historicalShorelinePolyline.addTo(map);
+      } else {
+        if (map.hasLayer(historicalShorelinePolyline)) map.removeLayer(historicalShorelinePolyline);
+        if (map.hasLayer(historicalPondPolygon)) map.removeLayer(historicalPondPolygon);
+      }
+
+      if (state.swipeMode && activeEra) {
+        splitOverlay.style.display = 'block';
+        swipeDivider.style.display = 'block';
+        swipeSliderWrap.classList.remove('hidden');
+        const pct = state.swipePercent;
+        clipLayer.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+        swipeDivider.style.left = `${pct}%`;
+      } else {
+        splitOverlay.style.display = 'none';
+        swipeDivider.style.display = 'none';
+        swipeSliderWrap.classList.add('hidden');
+      }
     }
 
     /**
@@ -914,6 +1156,34 @@
      * Menghubungkan seluruh event listener kontrol antarmuka
      */
     function bindUIEvents() {
+      // Pemilihan era historis (1990-an / 2000-an / 2026 saja)
+      document.getElementById('historicalEraSelect').addEventListener('change', (e) => {
+        state.historicalEra = e.target.value;
+        syncHistoricalOverlay();
+      });
+
+      // Toggle garis pantai & tambak historis
+      document.getElementById('toggleHistoricalShoreline').addEventListener('change', (e) => {
+        state.showHistoricalShoreline = e.target.checked;
+        syncHistoricalOverlay();
+      });
+
+      // Toggle mode split/swipe historis vs 2026
+      document.getElementById('toggleSwipeMode').addEventListener('change', (e) => {
+        state.swipeMode = e.target.checked;
+        syncHistoricalOverlay();
+      });
+
+      // Slider posisi pembanding swipe
+      const swipeSlider = document.getElementById('swipeSplitSlider');
+      const swipeVal = document.getElementById('swipeSplitValue');
+      swipeSlider.addEventListener('input', (e) => {
+        const pct = Number(e.target.value);
+        state.swipePercent = pct;
+        swipeVal.textContent = `${pct}%`;
+        syncHistoricalOverlay();
+      });
+
       // Tombol filter kategori
       document.querySelectorAll('.filter-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -995,7 +1265,7 @@
 
       // Tombol reset pandangan ke pesisir Demak
       document.getElementById('resetViewBtn').addEventListener('click', () => {
-        map.flyTo([-6.915, 110.568], 12, { duration: 0.8 });
+        map.flyTo([-6.912, 110.555], 12, { duration: 0.8 });
       });
 
       // Tombol lipat/buka panel samping
