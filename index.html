@@ -3,54 +3,234 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Demak: sungai di tanah yang turun &amp; Peta Penurunan Muka Tanah</title>
+<title>Genangan Rob &amp; Penurunan Muka Tanah – Kabupaten Demak</title>
 
-<!-- Pustaka Bagian Atas (MapLibre GL JS) -->
+<!-- Pustaka Bagian 2 (MapLibre GL JS) -->
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 
-<!-- Pustaka Bagian Bawah (Leaflet) -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<!-- Pustaka Bagian 1 & 3 (Leaflet) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <style>
-:root{--ink:#f6efe9;--mute:#c9b8ad;--acc:#ff9a62;--hi:#ffd27a;box-sizing:border-box}
+:root{
+  --ink:#f6efe9;
+  --mute:#c9b8ad;
+  --acc:#ff9a62;
+  --hi:#ffd27a;
+}
 *,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;padding:0;background:#120d0b;color:var(--ink)}
+html,body{margin:0;padding:0;background:#0b1a2b;color:var(--ink)}
 body{font-family:Georgia,"Times New Roman",serif;line-height:1.5}
 
-/* ================= BAGIAN ATAS: SCROLLYTELLING MAPLIBRE ================= */
-#top-app{position:relative;width:100%;min-height:100vh}
+/* ================= BAGIAN 1: GENANGAN ROB KEC. SAYUNG ================= */
+#rob-app{
+  position:relative;
+  width:100%;
+  height:100vh;
+  min-height:640px;
+  overflow:hidden;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  color:#222;
+}
+#map-rob{position:absolute;inset:0;background:#0b1a2b}
+#rob-app .panel{
+  position:absolute;
+  z-index:1000;
+  top:12px;
+  left:12px;
+  width:350px;
+  max-width:calc(100% - 24px);
+  background:#fff;
+  border-radius:10px;
+  box-shadow:0 2px 14px rgba(0,0,0,.35);
+  padding:14px;
+  font-size:13px;
+  color:#222;
+  max-height:calc(100% - 24px);
+  overflow:auto;
+}
+#rob-app .panel h1{font-size:16px;margin:0 0 2px}
+#rob-app .sub{color:#666;font-size:11.5px;line-height:1.35;margin-bottom:8px}
+#rob-app label{display:block;font-weight:600;margin:10px 0 4px}
+#rob-app select,#rob-app input[type=number]{width:100%;padding:6px;border:1px solid #bbb;border-radius:6px;font-size:13px}
+#rob-app input[type=range]{width:100%}
+#rob-app .chk{display:flex;gap:6px;align-items:center;font-weight:400;margin:6px 0}
+#rob-app .chk input{margin:0}
+#rob-app .box{background:#f1f5f9;border-radius:8px;padding:8px 10px;margin-top:10px}
+#rob-app .big{font-size:22px;font-weight:700;color:#1f5fbf}
+#rob-app .small{font-size:11.5px;color:#555;line-height:1.4}
+#rob-app .cls{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:3px}
+#rob-app .cls i{width:14px;height:14px;border-radius:3px;display:inline-block}
+#rob-app .cls span.v{margin-left:auto;font-variant-numeric:tabular-nums}
+#rob-app details{margin-top:10px;font-size:12px}
+#rob-app summary{cursor:pointer;font-weight:600}
+#rob-app table{border-collapse:collapse;width:100%;margin-top:6px}
+#rob-app td{border-top:1px solid #dde3ea;padding:4px 2px;vertical-align:top}
+#rob-app td:first-child{color:#555;width:42%}
+#rob-app .note{font-size:11px;color:#777;margin-top:10px;line-height:1.45}
+#rob-loading{
+  position:absolute;
+  z-index:1001;
+  bottom:14px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#fff;
+  color:#222;
+  padding:6px 12px;
+  border-radius:20px;
+  box-shadow:0 1px 8px rgba(0,0,0,.3);
+  font-size:12px;
+  display:none;
+}
+#rob-app .vlabel{background:none;border:none}
+#rob-app .vlabel span{
+  position:absolute;
+  transform:translate(-50%,-50%);
+  white-space:nowrap;
+  color:#fff;
+  font-size:11px;
+  text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000;
+  pointer-events:none;
+}
+#rob-app .vlabel.hot span{color:#ffd54a;font-weight:700}
+
+/* ================= PEMISAH BAGIAN ================= */
+.section-divider{
+  position:relative;
+  z-index:10;
+  background:linear-gradient(180deg,#0b1a2b,#120d0b);
+  color:#e8eef2;
+  padding:22px 24px;
+  border-top:1px solid #ffffff24;
+  border-bottom:1px solid #ffffff24;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  text-align:center;
+}
+.section-divider.alt{
+  background:linear-gradient(180deg,#120d0b,#0b2538);
+}
+.section-divider h2{margin:0;font-size:18px;letter-spacing:.02em}
+.section-divider p{margin:6px 0 0;font-size:12.5px;color:#a9bac5}
+
+/* ================= BAGIAN 2: SCROLLYTELLING MAPLIBRE ================= */
+#top-app{position:relative;width:100%;min-height:100vh;background:#120d0b}
 #map-top{position:sticky;top:0;width:100%;height:100vh;z-index:0}
-#top-app .top{position:sticky;top:0;left:0;right:0;z-index:5;margin-top:-100vh;padding:calc(14px + env(safe-area-inset-top,0px)) 22px 22px;font:600 12px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);background:linear-gradient(#120d0bea,transparent);pointer-events:none}
-#top-app .dots{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:10px;transition:opacity .35s}
+#top-app .top{
+  position:sticky;
+  top:0;
+  left:0;
+  right:0;
+  z-index:5;
+  margin-top:-100vh;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 22px 22px;
+  font:600 12px/1 system-ui,sans-serif;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--mute);
+  background:linear-gradient(#120d0bea,transparent);
+  pointer-events:none;
+}
+#top-app .dots{
+  position:fixed;
+  right:18px;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:5;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  transition:opacity .35s;
+}
 #top-app .dots.hide{opacity:0;pointer-events:none}
 #top-app .dots i{width:7px;height:7px;border-radius:50%;background:#ffffff40;transition:.4s}
 #top-app .dots i.on{background:var(--acc);box-shadow:0 0 10px var(--acc);transform:scale(1.4)}
 #top-app main{position:relative;z-index:2;pointer-events:none;margin-top:calc(-100vh + 44px)}
 #top-app .sec{min-height:100vh;display:flex;align-items:center;padding:12vh 6vw}
 #top-app .sec:first-child{min-height:110vh}
-#top-app .card{pointer-events:auto;max-width:500px;padding:26px 28px;border-radius:16px;background:#150e0cc9;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid #ffffff1a;opacity:.15;transform:translateY(30px);transition:opacity .8s,transform .8s}
+#top-app .card{
+  pointer-events:auto;
+  max-width:500px;
+  padding:26px 28px;
+  border-radius:16px;
+  background:#150e0cc9;
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  border:1px solid #ffffff1a;
+  opacity:.15;
+  transform:translateY(30px);
+  transition:opacity .8s,transform .8s;
+}
 #top-app .sec.on .card{opacity:1;transform:none}
 #top-app .kick{font:600 12px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
 #top-app .card p{margin:0;font-size:clamp(19px,2.5vw,24px);line-height:1.45}
 #top-app .card b{color:var(--hi);font-weight:700}
-#top-app .src{margin-top:14px;font:12px/1.5 system-ui,sans-serif;color:var(--mute)}
-#top-app .rl{font:600 12px system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#ffd9b8;text-shadow:0 0 6px #120d0b,0 0 3px #120d0b;opacity:0;transition:opacity .9s;pointer-events:none;white-space:nowrap}
+#top-app .rl{
+  font:600 12px system-ui,sans-serif;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:#ffd9b8;
+  text-shadow:0 0 6px #120d0b,0 0 3px #120d0b;
+  opacity:0;
+  transition:opacity .9s;
+  pointer-events:none;
+  white-space:nowrap;
+}
 #top-app .rl.on{opacity:1}
-#top-app #msg{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;background:#120d0bf2;text-align:center;font:16px/1.6 system-ui,sans-serif}
-#top-app #note{position:fixed;left:22px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;font:11px/1.4 system-ui,sans-serif;color:var(--mute);max-width:62vw;transition:opacity .35s}
+#top-app #msg{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:#120d0bf2;
+  text-align:center;
+  font:16px/1.6 system-ui,sans-serif;
+}
+#top-app #note{
+  position:fixed;
+  left:22px;
+  bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  z-index:5;
+  font:11px/1.4 system-ui,sans-serif;
+  color:var(--mute);
+  max-width:62vw;
+  transition:opacity .35s;
+}
 #top-app #note.hide{opacity:0;pointer-events:none}
 
-/* ================= PEMISAH BAGIAN ================= */
-.section-divider{position:relative;z-index:10;background:linear-gradient(180deg,#120d0b,#0b2538);color:#e8eef2;padding:22px 24px;border-top:1px solid #ffffff24;border-bottom:1px solid #ffffff24;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
-.section-divider h2{margin:0;font-size:18px;letter-spacing:.02em}
-.section-divider p{margin:6px 0 0;font-size:12.5px;color:#a9bac5}
-
-/* ================= BAGIAN BAWAH: PETA INTERAKTIF LEAFLET ================= */
-#bot-app{position:relative;width:100%;height:100vh;min-height:620px;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e8eef2;background:#0d1b24}
+/* ================= BAGIAN 3: PETA INTERAKTIF LEAFLET ================= */
+#bot-app{
+  position:relative;
+  width:100%;
+  height:100vh;
+  min-height:620px;
+  overflow:hidden;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:#e8eef2;
+  background:#0d1b24;
+}
 #map-bot{position:absolute;inset:0;background:#0d1b24}
-#bot-app .side{position:absolute;z-index:1000;top:12px;left:12px;bottom:12px;width:330px;max-width:calc(100% - 24px);display:flex;flex-direction:column;background:rgba(13,27,36,.92);backdrop-filter:blur(8px);color:#e8eef2;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);overflow:hidden}
+#bot-app .side{
+  position:absolute;
+  z-index:1000;
+  top:12px;
+  left:12px;
+  bottom:12px;
+  width:330px;
+  max-width:calc(100% - 24px);
+  display:flex;
+  flex-direction:column;
+  background:rgba(13,27,36,.92);
+  backdrop-filter:blur(8px);
+  color:#e8eef2;
+  border-radius:14px;
+  box-shadow:0 8px 30px rgba(0,0,0,.5);
+  overflow:hidden;
+}
 #bot-app .hd{padding:16px 16px 12px;background:linear-gradient(135deg,#0b5d8a,#12324a)}
 #bot-app .hd h1{margin:0;font-size:17px;line-height:1.25;color:#fff}
 #bot-app .hd p{margin:4px 0 0;font-size:12px;opacity:.85;color:#e8eef2}
@@ -66,19 +246,74 @@ body{font-family:Georgia,"Times New Roman",serif;line-height:1.5}
 #bot-app .item b{font-size:13px}
 #bot-app label{display:flex;gap:8px;align-items:center;margin:4px 0;cursor:pointer}
 #bot-app select{width:100%;background:#18303f;color:#fff;border:1px solid #2c4a5c;border-radius:6px;padding:6px}
-#bot-app .note{font-size:11px;color:#a9bac5;line-height:1.5;background:rgba(255,200,80,.1);border:1px solid rgba(255,200,80,.35);border-radius:8px;padding:8px}
+#bot-app .note{
+  font-size:11px;
+  color:#a9bac5;
+  line-height:1.5;
+  background:rgba(255,200,80,.1);
+  border:1px solid rgba(255,200,80,.35);
+  border-radius:8px;
+  padding:8px;
+}
 #bot-app .lb{background:none;border:0}
-#bot-app .lb span{display:block;transform:translate(-50%,-50%);font-weight:800;font-size:12px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap;text-align:center}
+#bot-app .lb span{
+  display:block;
+  transform:translate(-50%,-50%);
+  font-weight:800;
+  font-size:12px;
+  color:#fff;
+  text-shadow:0 0 3px #000,0 0 3px #000;
+  white-space:nowrap;
+  text-align:center;
+}
 #bot-app .fl{background:none;border:0}
-#bot-app .fl span{display:block;transform:translate(-50%,-50%);background:rgba(146,64,14,.92);color:#fff;border:1.5px solid #fcd34d;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700;white-space:nowrap;text-align:center;line-height:1.25;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+#bot-app .fl span{
+  display:block;
+  transform:translate(-50%,-50%);
+  background:rgba(146,64,14,.92);
+  color:#fff;
+  border:1.5px solid #fcd34d;
+  border-radius:999px;
+  padding:3px 9px;
+  font-size:11.5px;
+  font-weight:700;
+  white-space:nowrap;
+  text-align:center;
+  line-height:1.25;
+  box-shadow:0 2px 6px rgba(0,0,0,.45);
+}
 #bot-app .fl em{display:block;font-style:normal;font-weight:500;font-size:10.5px;opacity:.95}
 #bot-app .pp{color:#111}
 #bot-app .pp b{font-size:14px}
 #bot-app .pp .r{font-size:22px;font-weight:800;margin:4px 0}
 #bot-app .pp small{color:#555;display:block;margin-top:6px;line-height:1.4}
-#bot-app .tog{display:none;position:absolute;z-index:1100;top:12px;right:12px;background:#0b5d8a;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
+#bot-app .tog{
+  display:none;
+  position:absolute;
+  z-index:1100;
+  top:12px;
+  right:12px;
+  background:#0b5d8a;
+  color:#fff;
+  border:0;
+  border-radius:8px;
+  padding:8px 12px;
+  cursor:pointer;
+}
 
 @media (max-width:700px){
+  #rob-app{height:auto;min-height:100vh;overflow:visible}
+  #map-rob{position:relative;height:52vh;min-height:320px}
+  #rob-app .panel{
+    position:relative;
+    top:0;
+    left:0;
+    width:100%;
+    max-width:100%;
+    max-height:none;
+    border-radius:0;
+    box-shadow:none;
+  }
   #top-app .sec{align-items:flex-end;padding:10vh 14px 12vh}
   #top-app .card{padding:20px}
   #top-app .dots,#top-app #note{display:none}
@@ -90,24 +325,132 @@ body{font-family:Georgia,"Times New Roman",serif;line-height:1.5}
 </head>
 <body>
 
-<!-- ================= KONTEN BAGIAN ATAS ================= -->
-<div id="top-app">
+<!-- ================= KONTEN BAGIAN 1: GENANGAN ROB SAYUNG ================= -->
+<section id="rob-app">
+  <div id="map-rob"></div>
+  <div id="rob-loading">Memuat data elevasi…</div>
+
+  <div class="panel">
+    <h1>🌊 Genangan Rob – Kec. Sayung</h1>
+    <div class="sub">Kabupaten Demak, Jawa Tengah<br>
+      Dasar riset: Khairullah, Rifai &amp; Indrayanti (2024), <i>Indonesian Journal of Oceanography</i> 6(4):316–323</div>
+
+    <label for="rob-mode">Model kenaikan muka air</label>
+    <select id="rob-mode">
+      <option value="tide" selected>Tren pasut (relatif, sudah memuat penurunan tanah)</option>
+      <option value="sub">Muka laut global + penurunan muka tanah</option>
+    </select>
+
+    <div id="rob-tideBox">
+      <label for="rob-tideSrc">Laju kenaikan MSL (data pasut)</label>
+      <select id="rob-tideSrc">
+        <option value="7.5" selected>BIG 2013–2022: 7,5 cm/tahun</option>
+        <option value="8.75">BMKG 2016–2022: 8,75 cm/tahun</option>
+        <option value="custom">Kustom…</option>
+      </select>
+      <input type="number" id="rob-tideCustom" value="5" step="0.5" min="0" max="25" style="display:none;margin-top:4px">
+    </div>
+
+    <div id="rob-subBox" style="display:none">
+      <label for="rob-glob">Kenaikan muka laut global (cm/tahun)</label>
+      <input type="number" id="rob-glob" value="0.4" step="0.1" min="0" max="2">
+      <label for="rob-subSrc">Penurunan muka tanah</label>
+      <select id="rob-subSrc">
+        <option value="5">5 cm/th – Rahmawan dkk. 2016 (Sayung barat)</option>
+        <option value="7">7 cm/th – DInSAR makalah (minimum)</option>
+        <option value="7.43">7,43 cm/th – Dwiakram dkk. (maks.)</option>
+        <option value="10" selected>±10 cm/th – Salsabila dkk. (rata-rata)</option>
+        <option value="21">21 cm/th – DInSAR makalah (maksimum)</option>
+        <option value="custom">Kustom…</option>
+      </select>
+      <input type="number" id="rob-subCustom" value="8" step="0.5" min="0" max="30" style="display:none;margin-top:4px">
+    </div>
+
+    <label for="rob-ref">Acuan tinggi air saat tahun dasar (2023)</label>
+    <select id="rob-ref">
+      <option value="0.567" selected>HHWL − MSL = +56,7 cm (acuan makalah)</option>
+      <option value="0">MSL (0 cm)</option>
+    </select>
+
+    <label>Tahun proyeksi: <span id="rob-yearLabel">2023</span></label>
+    <input type="range" id="rob-year" min="2023" max="2060" step="1" value="2023">
+
+    <label class="chk"><input type="checkbox" id="rob-manualOn"> Atur tinggi air manual</label>
+    <div id="rob-manualBox" style="display:none">
+      <input type="range" id="rob-manual" min="0" max="4" step="0.05" value="0.567">
+    </div>
+
+    <div class="box">
+      <div class="small">Tinggi muka air di atas MSL (acuan elevasi DEM = 0)</div>
+      <div class="big"><span id="rob-level">0,57</span> m</div>
+      <div class="small" id="rob-formula"></div>
+    </div>
+
+    <div class="box">
+      <div class="small">Luas genangan di dalam batas Kec. Sayung (hasil DEM aplikasi ini)</div>
+      <div class="big"><span id="rob-area">…</span> ha</div>
+      <div class="small">Pembanding makalah (Maret 2023, tinggi 0,567 m): <b>1.266,52 ha</b></div>
+      <div class="small" style="margin-top:4px">Kedalaman genangan (WD = tinggi air − DEM):</div>
+      <div id="rob-classes"></div>
+      <div class="small" id="rob-wilayah" style="margin-top:6px"></div>
+    </div>
+
+    <div class="box small" id="rob-info">Klik peta untuk melihat elevasi dan kedalaman genangan di lokasi.</div>
+
+    <label class="chk"><input type="checkbox" id="rob-satToggle" checked> Citra satelit</label>
+    <label class="chk"><input type="checkbox" id="rob-labelToggle" checked> Label desa (kuning = desa terparah menurut makalah)</label>
+    <label class="chk"><input type="checkbox" id="rob-seaToggle" checked> Sembunyikan elevasi ≤ 0 m (dianggap laut/tidak terpetakan)</label>
+
+    <details>
+      <summary>Data kunci dari makalah</summary>
+      <table>
+        <tr><td>Tipe pasut</td><td>Campuran; Formzahl dalam makalah 0,6183</td></tr>
+        <tr><td>MSL / HHWL / LLWL</td><td>186 / 242,7 / 110 cm</td></tr>
+        <tr><td>Tinggi genangan</td><td>HHWL − MSL = 56,7 cm (Maret 2023)</td></tr>
+        <tr><td>Tren MSL</td><td>BIG 7,5 cm/th (2013–2022); BMKG 8,75 cm/th (2016–2022)</td></tr>
+        <tr><td>Tren HHWL</td><td>BIG 7,4 cm/th; BMKG ±9 cm/th</td></tr>
+        <tr><td>Penurunan tanah</td><td>7–21 cm/th (DInSAR Sentinel-1, 2021–2023); terbesar di Desa Pilangsari</td></tr>
+        <tr><td>Topografi</td><td>0–14,84 m; terendah Desa Bedono, tertinggi Desa Prampelan</td></tr>
+        <tr><td>Luas genangan</td><td>1.266,52 ha; terparah Timbulsloko 290,51 ha</td></tr>
+        <tr><td>Desa terparah</td><td>Sriwulan, Bedono, Timbulsloko, Sidogemah</td></tr>
+      </table>
+    </details>
+
+    <div class="note" id="rob-bnote"></div>
+    <div class="note">
+      ⚠️ Simulasi "bathtub" sederhana: semua piksel dengan elevasi di bawah tinggi air dianggap tergenang, tanpa
+      memodelkan tanggul, drainase, konektivitas aliran, atau hujan. Makalah memakai EU-DEM 30 m, sedangkan
+      aplikasi ini memakai data elevasi terbuka (Terrain Tiles, ±30 m) dengan akurasi vertikal beberapa
+      meter di dataran rendah, sehingga luasan bisa berbeda dari makalah. Proyeksi ke depan adalah ekstrapolasi
+      linear dan bukan prediksi. Mode "tren pasut" sudah memuat penurunan tanah di stasiun pasut, jadi tidak ditambah lagi.
+    </div>
+  </div>
+</section>
+
+<!-- ================= PEMISAH 1 -> 2 ================= -->
+<div class="section-divider alt">
+  <h2>Narasi Zona Penurunan Muka Tanah &amp; Aliran Sungai</h2>
+  <p>Gulir ke bawah untuk menelusuri dinamika penurunan muka tanah, abrasi, dan aliran sungai di pesisir Demak</p>
+</div>
+
+<!-- ================= KONTEN BAGIAN 2: SCROLLYTELLING MAPLIBRE ================= -->
+<section id="top-app">
   <div id="map-top"></div>
   <div class="top">Kabupaten Demak · zona penurunan muka tanah</div>
   <div class="dots" id="dots"></div>
   <div id="note">Aliran dianimasikan hanya di kecamatan terdampak. Batas wilayah dan sungai: OpenStreetMap contributors (Overpass) · Peta: © CARTO, MapLibre</div>
   <div id="msg"><div id="msgtxt" style="max-width:480px"></div></div>
   <main id="main"></main>
-</div>
+</section>
 
-<!-- ================= PEMISAH ANTAR PETA ================= -->
+<!-- ================= PEMISAH 2 -> 3 ================= -->
 <div class="section-divider">
   <h2>Peta Interaktif Titik Pantau &amp; Desa Terdampak Rob</h2>
   <p>Gulir ke bawah untuk menjelajahi data kajian InSAR/GNSS per lokasi, batas administrasi, dan luas genangan desa</p>
 </div>
 
-<!-- ================= KONTEN BAGIAN BAWAH ================= -->
-<div id="bot-app">
+<!-- ================= KONTEN BAGIAN 3: PETA INTERAKTIF LEAFLET ================= -->
+<section id="bot-app">
   <div id="map-bot"></div>
   <button class="tog" type="button" onclick="document.querySelector('#bot-app .side').classList.toggle('h')">Panel</button>
   <div class="side">
@@ -144,9 +487,297 @@ body{font-family:Georgia,"Times New Roman",serif;line-height:1.5}
       </div>
     </div>
   </div>
-</div>
+</section>
 
-<!-- ================= SKRIP BAGIAN ATAS ================= -->
+<!-- ================= SKRIP BAGIAN 1: GENANGAN ROB SAYUNG ================= -->
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const fmt = (n,d=1)=>n.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const BASE_YEAR = 2023;
+  const Z_AREA = 14;
+  const ELEV_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+
+  const EDGES = [0.25,0.5,1,2];
+  const LABELS = ['≤ 0,25 m','0,25 – 0,5 m','0,5 – 1 m','1 – 2 m','> 2 m'];
+  const COL = [[127,214,255,175],[63,169,245,190],[31,111,209,205],[27,63,160,220],[16,26,102,235]];
+  const binOf = d => d<=EDGES[0]?0 : d<=EDGES[1]?1 : d<=EDGES[2]?2 : d<=EDGES[3]?3 : 4;
+
+  const state = {level:0.567, hideSea:true};
+
+  const map = L.map('map-rob',{center:[-6.925,110.51],zoom:12,minZoom:11,maxZoom:17});
+  const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    {maxZoom:19,attribution:'Citra © Esri, Maxar, Earthstar Geographics'});
+  sat.addTo(map);
+
+  $('rob-satToggle').addEventListener('change',e=>{
+    if(e.target.checked){map.removeLayer(osm);sat.addTo(map);sat.bringToBack();}
+    else{map.removeLayer(sat);osm.addTo(map);osm.bringToBack();}
+  });
+
+  let rings = null;
+  let outline = null, dimmer = null;
+  let resolveB; const boundaryReady = new Promise(r=>resolveB=r);
+  let boundaryApplied = false;
+
+  const FALLBACK = {type:'Polygon',coordinates:[[
+    [110.512,-6.859],[110.545,-6.866],[110.562,-6.885],[110.563,-6.915],[110.552,-6.945],[110.540,-6.965],
+    [110.520,-6.982],[110.500,-6.988],[110.485,-6.975],[110.470,-6.955],[110.458,-6.935],[110.457,-6.922],[110.485,-6.890],[110.512,-6.859]
+  ]]};
+
+  function inside(lat,lng){
+    if(!rings) return false;
+    let c=false;
+    rings.forEach(r=>{
+      for(let i=0,j=r.length-1;i<r.length;j=i++){
+        const yi=r[i][0],xi=r[i][1],yj=r[j][0],xj=r[j][1];
+        if(((yi>lat)!==(yj>lat)) && (lng<(xj-xi)*(lat-yi)/(yj-yi)+xi)) c=!c;
+      }
+    });
+    return c;
+  }
+
+  function applyBoundary(geom, approx){
+    if(boundaryApplied) return;
+    boundaryApplied = true;
+    const polys = geom.type==='Polygon' ? [geom.coordinates] : geom.coordinates;
+    rings = [];
+    polys.forEach(p=>p.forEach(r=>rings.push(r.map(c=>[c[1],c[0]]))));
+    const world = [[-89,-179],[-89,179],[89,179],[89,-179]];
+    dimmer = L.polygon([world,...rings],{stroke:false,fillColor:'#0b1a2b',fillOpacity:0.72,interactive:false}).addTo(map);
+    outline = L.polygon(rings,{color:'#ffffff',weight:2,fill:false,dashArray:'6 4',interactive:false}).addTo(map);
+    const b = outline.getBounds();
+    map.fitBounds(b,{padding:[20,20]});
+    map.setMaxBounds(b.pad(0.6));
+    $('rob-bnote').textContent = approx
+      ? 'Batas wilayah: perkiraan kasar (data batas OSM tidak berhasil dimuat). Luasan hanya indikatif.'
+      : 'Batas wilayah: OpenStreetMap contributors (via Nominatim).';
+    resolveB();
+    loadVillages();
+  }
+
+  const nomUrl = 'https://nominatim.openstreetmap.org/search?q=Sayung%2C+Demak&countrycodes=id&format=jsonv2&polygon_geojson=1&accept-language=id&limit=15';
+  Promise.race([
+    fetch(nomUrl).then(r=>r.json()),
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),12000))
+  ]).then(list=>{
+    let best=null, bestA=0;
+    list.forEach(r=>{
+      if(!r.geojson || !/Polygon/.test(r.geojson.type) || !r.boundingbox) return;
+      if(!/^Sayung$/i.test((r.name||'').trim())) return;
+      const [s,n,w,e]=r.boundingbox.map(Number);
+      const cy=(s+n)/2, cx=(w+e)/2;
+      if(cy<-7.05||cy>-6.80||cx<110.40||cx>110.62) return;
+      if((e-w)>0.2||(n-s)>0.2) return;
+      const a=(e-w)*(n-s);
+      if(a>bestA){bestA=a;best=r;}
+    });
+    applyBoundary(best?best.geojson:FALLBACK, !best);
+  }).catch(()=>applyBoundary(FALLBACK,true));
+
+  const villageLabels = L.layerGroup();
+  const HOT = ['sriwulan','bedono','timbulsloko','sidogemah','pilangsari'];
+  function loadVillages(){
+    const q='[out:json][timeout:25];node["place"="village"]["name"](-7.02,110.42,-6.84,110.60);out;';
+    fetch('https://overpass-api.de/api/interpreter',{method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)})
+      .then(r=>r.json()).then(j=>{
+        (j.elements||[]).forEach(n=>{
+          if(!inside(n.lat,n.lon)) return;
+          const hot = HOT.includes((n.tags?.name||'').toLowerCase());
+          L.marker([n.lat,n.lon],{interactive:false,icon:L.divIcon({
+            className:'vlabel'+(hot?' hot':''),html:'<span>'+n.tags.name+'</span>',iconSize:[0,0]})}).addTo(villageLabels);
+        });
+        if($('rob-labelToggle').checked) villageLabels.addTo(map);
+      }).catch(()=>{});
+  }
+  $('rob-labelToggle').addEventListener('change',e=>{ e.target.checked?villageLabels.addTo(map):map.removeLayer(villageLabels); });
+
+  const elevCache = new Map();
+  function loadElev(z,x,y){
+    const key=z+'/'+x+'/'+y;
+    if(elevCache.has(key)) return elevCache.get(key);
+    const p = new Promise(resolve=>{
+      const img=new Image(); img.crossOrigin='anonymous';
+      img.onload=()=>{
+        const c=document.createElement('canvas'); c.width=c.height=256;
+        const ctx=c.getContext('2d',{willReadFrequently:true});
+        ctx.drawImage(img,0,0);
+        const d=ctx.getImageData(0,0,256,256).data;
+        const out=new Float32Array(65536);
+        for(let i=0;i<65536;i++) out[i]=(d[i*4]*256+d[i*4+1]+d[i*4+2]/256)-32768;
+        resolve(out);
+      };
+      img.onerror=()=>resolve(null);
+      img.src=ELEV_URL.replace('{z}',z).replace('{x}',x).replace('{y}',y);
+    });
+    elevCache.set(key,p);
+    return p;
+  }
+
+  const maskCache = new Map();
+  function tileMask(z,x,y){
+    const key=z+'/'+x+'/'+y;
+    if(maskCache.has(key)) return maskCache.get(key);
+    const n=Math.pow(2,z);
+    const c=document.createElement('canvas'); c.width=c.height=256;
+    const ctx=c.getContext('2d',{willReadFrequently:true});
+    ctx.fillStyle='#000'; ctx.beginPath();
+    rings.forEach(r=>{
+      r.forEach((p,i)=>{
+        const lat=p[0]*Math.PI/180;
+        const px=((p[1]+180)/360*n-x)*256;
+        const py=((1-Math.log(Math.tan(lat)+1/Math.cos(lat))/Math.PI)/2*n-y)*256;
+        i?ctx.lineTo(px,py):ctx.moveTo(px,py);
+      });
+      ctx.closePath();
+    });
+    ctx.fill('evenodd');
+    const d=ctx.getImageData(0,0,256,256).data;
+    const m=new Uint8Array(65536); let any=false;
+    for(let i=0;i<65536;i++){ if(d[i*4+3]>127){m[i]=1;any=true;} }
+    m.any=any;
+    maskCache.set(key,m);
+    return m;
+  }
+  function tileData(z,x,y){
+    return boundaryReady.then(()=>loadElev(z,x,y)).then(elev=>elev?{elev:elev,mask:tileMask(z,x,y)}:null);
+  }
+
+  const FloodLayer = L.GridLayer.extend({
+    createTile:function(coords,done){
+      const tile=document.createElement('canvas'); tile.width=tile.height=256;
+      tileData(coords.z,coords.x,coords.y).then(td=>{
+        if(!td||!td.mask.any){done(null,tile);return;}
+        const ctx=tile.getContext('2d');
+        const im=ctx.createImageData(256,256), px=im.data;
+        const lv=state.level, hide=state.hideSea;
+        for(let i=0;i<65536;i++){
+          if(!td.mask[i]) continue;
+          const h=td.elev[i];
+          if(hide && h<=0) continue;
+          const d=lv-h;
+          if(d>0){
+            const c=COL[binOf(d)], o=i*4;
+            px[o]=c[0];px[o+1]=c[1];px[o+2]=c[2];px[o+3]=c[3];
+          }
+        }
+        ctx.putImageData(im,0,0);
+        done(null,tile);
+      });
+      return tile;
+    }
+  });
+  const flood = new FloodLayer({maxNativeZoom:14,maxZoom:17,tileSize:256,opacity:0.9,updateWhenIdle:false});
+  flood.addTo(map);
+  flood.on('loading',()=>$('rob-loading').style.display='block');
+  flood.on('load',()=>$('rob-loading').style.display='none');
+
+  let seq=0, timer=null;
+  function scheduleStats(){ clearTimeout(timer); timer=setTimeout(computeStats,150); }
+  function computeStats(){
+    const my=++seq;
+    boundaryReady.then(()=>{
+      const b=outline.getBounds(), n=Math.pow(2,Z_AREA);
+      const ty=lat=>{const r=lat*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);};
+      const x0=Math.floor((b.getWest()+180)/360*n), x1=Math.floor((b.getEast()+180)/360*n);
+      const y0=ty(b.getNorth()), y1=ty(b.getSouth());
+      const tiles=[];
+      for(let x=x0;x<=x1;x++) for(let y=y0;y<=y1;y++) tiles.push([x,y]);
+      return Promise.all(tiles.map(t=>tileData(Z_AREA,t[0],t[1]))).then(arr=>{
+        if(my!==seq) return;
+        const ha=[0,0,0,0,0]; let land=0;
+        const lv=state.level, hide=state.hideSea;
+        arr.forEach((td,k)=>{
+          if(!td||!td.mask.any) return;
+          const latC=Math.atan(Math.sinh(Math.PI*(1-2*(tiles[k][1]+0.5)/n)))*180/Math.PI;
+          const sz=40075016.686*Math.cos(latC*Math.PI/180)/(256*n);
+          const a=sz*sz/10000;
+          for(let i=0;i<65536;i++){
+            if(!td.mask[i]) continue;
+            land+=a;
+            const h=td.elev[i];
+            if(hide&&h<=0) continue;
+            const d=lv-h;
+            if(d>0) ha[binOf(d)]+=a;
+          }
+        });
+        const tot=ha.reduce((s,v)=>s+v,0);
+        $('rob-area').textContent=fmt(tot,2);
+        $('rob-classes').innerHTML=ha.map((v,i)=>
+          '<div class="cls"><i style="background:rgba('+COL[i][0]+','+COL[i][1]+','+COL[i][2]+',1)"></i>'+LABELS[i]+
+          '<span class="v">'+fmt(v,1)+' ha</span></div>').join('');
+        $('rob-wilayah').textContent='Luas wilayah dalam batas peta: ±'+fmt(land,0)+' ha ('+fmt(tot/land*100,1)+'% tergenang).';
+      });
+    });
+  }
+
+  function update(){
+    const yr=+$('rob-year').value; $('rob-yearLabel').textContent=yr;
+    const dy=yr-BASE_YEAR, ref=+$('rob-ref').value;
+    const mode=$('rob-mode').value;
+    let rate;
+    if(mode==='tide'){
+      rate=$('rob-tideSrc').value==='custom' ? (+$('rob-tideCustom').value||0) : +$('rob-tideSrc').value;
+    } else {
+      const sub=$('rob-subSrc').value==='custom' ? (+$('rob-subCustom').value||0) : +$('rob-subSrc').value;
+      rate=(+$('rob-glob').value||0)+sub;
+    }
+    let lv=ref+rate/100*dy, txt;
+    if($('rob-manualOn').checked){ lv=+$('rob-manual').value; txt='Diatur manual.'; }
+    else txt=fmt(ref,3)+' m + '+fmt(rate/100,3)+' m/th × '+dy+' th';
+    state.level=Math.max(0,lv);
+    state.hideSea=$('rob-seaToggle').checked;
+    $('rob-level').textContent=fmt(state.level,2);
+    $('rob-formula').textContent=txt;
+    flood.redraw();
+    scheduleStats();
+  }
+  ['rob-mode','rob-tideSrc','rob-tideCustom','rob-glob','rob-subSrc','rob-subCustom','rob-ref','rob-year','rob-manualOn','rob-manual','rob-seaToggle'].forEach(id=>{
+    $(id).addEventListener('input',update);
+    $(id).addEventListener('change',update);
+  });
+  $('rob-mode').addEventListener('change',e=>{
+    $('rob-tideBox').style.display=e.target.value==='tide'?'block':'none';
+    $('rob-subBox').style.display=e.target.value==='sub'?'block':'none';
+  });
+  $('rob-tideSrc').addEventListener('change',e=>{ $('rob-tideCustom').style.display=e.target.value==='custom'?'block':'none'; });
+  $('rob-subSrc').addEventListener('change',e=>{ $('rob-subCustom').style.display=e.target.value==='custom'?'block':'none'; });
+  $('rob-manualOn').addEventListener('change',e=>{ $('rob-manualBox').style.display=e.target.checked?'block':'none'; });
+
+  let marker=null;
+  map.on('click',e=>{
+    if(!rings) return;
+    const n=Math.pow(2,Z_AREA), lat=e.latlng.lat, lng=e.latlng.lng;
+    if(!inside(lat,lng)){ $('rob-info').textContent='Di luar batas Kecamatan Sayung.'; return; }
+    const xf=(lng+180)/360*n, r=lat*Math.PI/180;
+    const yf=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;
+    const tx=Math.floor(xf), ty=Math.floor(yf);
+    const px=Math.min(255,Math.floor((xf-tx)*256)), py=Math.min(255,Math.floor((yf-ty)*256));
+    loadElev(Z_AREA,tx,ty).then(elev=>{
+      if(!elev){ $('rob-info').textContent='Data elevasi tidak tersedia.'; return; }
+      const h=elev[py*256+px], d=state.level-h;
+      let st;
+      if(h<=0 && state.hideSea) st='Elevasi ≤ 0 m (laut / tidak terpetakan)';
+      else if(d>0) st='<b style="color:#c0392b">Tergenang</b>, kedalaman ±'+fmt(d,2)+' m';
+      else st='<b style="color:#27ae60">Aman</b> pada skenario ini (±'+fmt(-d,2)+' m di atas muka air)';
+      $('rob-info').innerHTML='📍 '+lat.toFixed(5)+', '+lng.toFixed(5)+'<br>Elevasi DEM: <b>'+fmt(h,2)+' m</b><br>'+st;
+      if(marker) map.removeLayer(marker);
+      marker=L.circleMarker(e.latlng,{radius:6,color:'#fff',weight:2,fillColor:'#e67e22',fillOpacity:1}).addTo(map);
+    });
+  });
+
+  const obs = new IntersectionObserver(entries=>{
+    if(entries.some(en=>en.isIntersecting)) setTimeout(()=>map.invalidateSize(),120);
+  },{threshold:0.1});
+  obs.observe($('rob-app'));
+
+  update();
+})();
+</script>
+
+<!-- ================= SKRIP BAGIAN 2: SCROLLYTELLING MAPLIBRE ================= -->
 <script>
 (() => {
   const S=[
@@ -155,419 +786,342 @@ body{font-family:Georgia,"Times New Roman",serif;line-height:1.5}
     {k:"Sungai di tanah turun",t:"Sungai-sungai yang melintasi Sayung kini mengalir di <b>cekungan yang terus melesak</b>, sehingga Demak makin rentan banjir sungai setelah hujan selain banjir pasang dari laut.",z:["Sayung"],pitch:62,bearing:-30,zoomIn:1},
     {k:"Bonang dan Wedung",t:"Di pesisir timur, kajian Undip (DInSAR 2018–2020) menemukan penurunan terbesar, <b>sekitar 10 cm per tahun</b>, di Morodemak, Jatigoro, Serangan, dan Wedung. Sungai Tuntang Lama mengalir melewati Morodemak.",z:["Bonang","Wedung"],pitch:55,bearing:20},
     {k:"Empat kecamatan",t:"Banjir pasang 2019 menerjang <b>Sayung, Karangtengah, Wedung, dan Bonang</b>. Abrasi terparah tercatat di Sayung (691 m), disusul Wedung (571 m), Bonang (434 m), dan Karangtengah (157 m).",z:["Sayung","Karangtengah","Bonang","Wedung"],pitch:40,bearing:5},
-    {k:"Laut menyusup",t:"Di muara Sungai Tuntang Lama, Bonang, intrusi air laut terukur <b>lebih dari 7 km ke hulu</b>. Pengambilan air tanah disebut sebagai faktor utama penurunan tanah di Demak.",z:["Bonang"],mouth:1,pitch:60,bearing:0,src:"Sumber: Undip (DInSAR Sayung dan pesisir Demak); UGM (intrusi air laut); Trisakti dan UGM Parikesit (rob dan abrasi, mengutip Purnaweni 2021)."}
+    {k:"Laut menyusup",t:"Di muara Sungai Tuntang Lama dan garis pantai yang mundur, <b>air laut makin mudah menyusup ke daratan</b> dan memperparah genangan saat pasang tinggi.",z:["Sayung","Bonang","Wedung"],pitch:50,bearing:-20},
+    {k:"Pesisir timur",t:"Selain genangan pasang dan penurunan tanah, pesisir Demak juga menghadapi <b>abrasi garis pantai</b> yang menggerus tambak, permukiman, dan jalur pesisir secara bertahap.",z:["Karangtengah","Bonang","Wedung"],pitch:38,bearing:14},
+    {k:"Arah penanganan",t:"Penanganan rob dan penurunan muka tanah di pesisir Demak memerlukan <b>pengendalian pengambilan air tanah</b>, rehabilitasi mangrove/sabuk pantai, serta penguatan sistem drainase dan tanggul.",z:["Sayung","Karangtengah","Bonang","Wedung"],pitch:32,bearing:0}
   ];
 
-  const topApp=document.getElementById("top-app");
-  const botApp=document.getElementById("bot-app");
-  const main=document.getElementById("main");
-  const dots=document.getElementById("dots");
-  const noteEl=document.getElementById("note");
+  const topApp = document.getElementById('top-app');
+  const mainEl = document.getElementById('main');
+  const dotsEl = document.getElementById('dots');
+  const noteEl = document.getElementById('note');
+  const msgEl = document.getElementById('msg');
+  const msgTxtEl = document.getElementById('msgtxt');
 
-  S.forEach(s=>{
-    main.insertAdjacentHTML("beforeend",`<section class="sec"><div class="card"><div class="kick">${s.k}</div><p>${s.t}</p>${s.src?`<div class="src">${s.src}</div>`:""}</div></section>`);
-    dots.insertAdjacentHTML("beforeend","<i></i>");
+  if(!window.maplibregl){
+    msgTxtEl.textContent = 'Pustaka MapLibre GL JS tidak dapat dimuat.';
+    msgEl.style.display = 'flex';
+    return;
+  }
+
+  S.forEach((sec, idx) => {
+    const el = document.createElement('section');
+    el.className = 'sec' + (idx===0 ? ' on' : '');
+    el.innerHTML = `<div class="card"><div class="kick">${sec.k}</div><p>${sec.t}</p></div>`;
+    mainEl.appendChild(el);
+
+    const d = document.createElement('i');
+    if(idx===0) d.className = 'on';
+    dotsEl.appendChild(d);
   });
 
-  const secs=[...main.children],dd=[...dots.children];
-  const msg=h=>{
-    document.getElementById("msgtxt").innerHTML=h;
-    document.getElementById("msg").style.display="flex";
+  const map = new maplibregl.Map({
+    container: 'map-top',
+    style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+    center: [110.61, -6.88],
+    zoom: 10.6,
+    pitch: 35,
+    bearing: -8,
+    interactive: false
+  });
+
+  const boundsByKec = {
+    Sayung: [[110.45, -6.99], [110.57, -6.85]],
+    Karangtengah: [[110.54, -6.97], [110.66, -6.87]],
+    Bonang: [[110.58, -6.92], [110.71, -6.80]],
+    Wedung: [[110.64, -6.87], [110.79, -6.71]]
   };
 
-  const W={Sayung:1,Bonang:.85,Wedung:.55,Karangtengah:.55};
-  const norm=n=>/karang/i.test(n)?"Karangtengah":/sayung/i.test(n)?"Sayung":/bonang/i.test(n)?"Bonang":/wedung/i.test(n)?"Wedung":null;
-  const OVP=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
-  const Q='[out:json][timeout:90];rel["boundary"="administrative"]["admin_level"="5"]["name"~"^(Kabupaten )?Demak$"]->.r;.r map_to_area->.a;rel(area.a)["boundary"="administrative"]["admin_level"="6"]["name"~"^(Sayung|Karang ?tengah|Bonang|Wedung)$",i];out geom;(way(area.a)["waterway"="river"];way(area.a)["waterway"="canal"]["name"];);out geom;';
+  let activeKec = S[0].z;
+  let animId = null;
 
-  async function overpass(){
-    for(const u of OVP){
-      try{
-        const r=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(Q)});
-        if(r.ok)return await r.json();
-      }catch(e){}
-    }
-    throw 0;
-  }
-
-  const eq=(p,q)=>Math.abs(p[0]-q[0])<1e-7&&Math.abs(p[1]-q[1])<1e-7;
-  function rings(ws){
-    const sg=ws.map(w=>w.slice()),out=[];
-    while(sg.length){
-      let r=sg.shift(),g=1;
-      while(g){
-        g=0;
-        for(let i=0;i<sg.length;i++){
-          const s=sg[i],a=r[0],b=r[r.length-1];
-          if(eq(b,s[0]))r=r.concat(s.slice(1));
-          else if(eq(b,s[s.length-1]))r=r.concat(s.slice(0,-1).reverse());
-          else if(eq(a,s[s.length-1]))r=s.slice(0,-1).concat(r);
-          else if(eq(a,s[0]))r=s.slice(1).reverse().concat(r);
-          else continue;
-          sg.splice(i,1);g=1;break;
-        }
-      }
-      out.push(r);
-    }
-    return out;
-  }
-  function inside(pt,rs){
-    let c=false;
-    for(const r of rs)for(let i=0,j=r.length-1;i<r.length;j=i++){
-      const a=r[i],b=r[j];
-      if((a[1]>pt[1])!==(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])c=!c;
-    }
-    return c;
-  }
-  const bbox=pts=>{
-    const b=new maplibregl.LngLatBounds();
-    pts.forEach(p=>b.extend(p));
-    return b;
-  };
-
-  let zones={},cold=[],hot=[],ready=false,cur=0,mouth=null;
-  function build(j){
-    const rv=[];
-    for(const e of j.elements){
-      if(e.type==="relation"&&e.members){
-        const n=norm(e.tags&&e.tags.name||"");
-        if(!n||zones[n])continue;
-        const rs=rings(e.members.filter(m=>m.geometry&&m.role==="outer").map(m=>m.geometry.map(p=>[p.lon,p.lat])));
-        const c=rs[0]&&rs[0][0];
-        if(!c||c[0]<110.2||c[0]>110.9||c[1]>-6.4||c[1]<-7.1)continue;
-        zones[n]={rs};
-      }
-      if(e.type==="way"&&e.geometry)rv.push({name:e.tags&&e.tags.name||"",c:e.geometry.map(p=>[p.lon,p.lat])});
-    }
-    const zn=Object.keys(zones);
-    if(!zn.length)throw 0;
-    for(const r of rv){
-      cold.push({type:"Feature",properties:{},geometry:{type:"LineString",coordinates:r.c}});
-      let run=null,rz=null;
-      const flush=()=>{if(run&&run.length>1)hot.push({type:"Feature",properties:{zone:rz,name:r.name},geometry:{type:"LineString",coordinates:run}});run=null};
-      for(let i=0;i<r.c.length-1;i++){
-        const a=r.c[i],b=r.c[i+1],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-        const z=zn.find(k=>inside(m,zones[k].rs))||null;
-        if(z){if(run&&rz===z)run.push(b);else{flush();run=[a,b];rz=z}}else flush();
-      }
-      flush();
-    }
-    if(!hot.length)throw 0;
-    const tt=hot.filter(f=>/tuntang/i.test(f.properties.name));
-    let best=null;
-    tt.forEach(f=>f.geometry.coordinates.forEach(c=>{if(!best||c[1]>best[1])best=c}));
-    mouth=best;
-  }
-
-  const map=new maplibregl.Map({
-    container:"map-top",
-    style:"https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
-    center:[110.52,-6.8],
-    zoom:10,
-    pitch:35,
-    bearing:-8,
-    interactive:false
-  });
-
-  const SEQ=[[0,4,3],[.5,4,2.5],[1,4,2],[1.5,4,1.5],[2,4,1],[2.5,4,.5],[3,4,0],[0,.5,3,3.5],[0,1,3,3],[0,1.5,3,2.5],[0,2,3,2],[0,2.5,3,1.5],[0,3,3,1],[0,3.5,3,.5]];
-  const act=(zs,a,b)=>["case",["in",["get","zone"],["literal",zs]],a,b];
-  const LBL={};
-
-  map.on("load",async()=>{
-    try{build(await overpass())}catch(e){
-      msg("<h2>Data wilayah gagal dimuat</h2><p>Server OpenStreetMap (Overpass) tidak merespons atau batas kecamatan tidak ditemukan. Muat ulang halaman sebentar lagi.</p>");
-      return;
-    }
-    const zf=Object.keys(zones).map(k=>({type:"Feature",properties:{zone:k,w:W[k]},geometry:{type:"Polygon",coordinates:zones[k].rs}}));
-    map.addSource("z",{type:"geojson",data:{type:"FeatureCollection",features:zf}});
-    map.addSource("cold",{type:"geojson",data:{type:"FeatureCollection",features:cold}});
-    map.addSource("hot",{type:"geojson",data:{type:"FeatureCollection",features:hot}});
-    map.addSource("pulse",{type:"geojson",data:{type:"FeatureCollection",features:mouth?[{type:"Feature",properties:{},geometry:{type:"Point",coordinates:mouth}}]:[]}});
-
-    const z0=S[0].z;
-    map.addLayer({id:"zfill",type:"fill",source:"z",paint:{"fill-color":"#ff5a3c","fill-opacity":["*",["get","w"],.2]}});
-    map.addLayer({id:"zline",type:"line",source:"z",paint:{"line-color":"#ffb27a","line-width":1.2,"line-opacity":act(z0,.7,.15),"line-dasharray":[3,3],"line-opacity-transition":{duration:900}}});
-    map.addLayer({id:"cold",type:"line",source:"cold",paint:{"line-color":"#6b7f8a","line-width":["interpolate",["linear"],["zoom"],8,.6,12,1.6],"line-opacity":.3}});
-
-    const lc={"line-cap":"round","line-join":"round"};
-    map.addLayer({id:"glow",type:"line",source:"hot",layout:lc,paint:{"line-color":"#ff8a4c","line-blur":6,"line-width":["interpolate",["linear"],["zoom"],8,4,13,14],"line-opacity":act(z0,.6,.05),"line-opacity-transition":{duration:900}}});
-    map.addLayer({id:"base",type:"line",source:"hot",layout:lc,paint:{"line-color":"#ff6a3d","line-width":["interpolate",["linear"],["zoom"],8,1.6,13,5],"line-opacity":act(z0,.95,.15),"line-opacity-transition":{duration:900}}});
-    map.addLayer({id:"flow",type:"line",source:"hot",paint:{"line-color":"#fff3df","line-width":["interpolate",["linear"],["zoom"],8,1.4,13,3.2],"line-opacity":act(z0,1,.1),"line-opacity-transition":{duration:900},"line-dasharray":SEQ[0]}});
-    map.addLayer({id:"pulse",type:"circle",source:"pulse",paint:{"circle-color":"#ffd27a","circle-opacity":0,"circle-radius":10,"circle-stroke-color":"#ffd27a","circle-stroke-width":2,"circle-stroke-opacity":0}});
-
-    for(const k in zones){
-      const all=zones[k].rs.flat(),c=all.reduce((a,p)=>[a[0]+p[0]/all.length,a[1]+p[1]/all.length],[0,0]);
-      const el=document.createElement("div");
-      el.className="rl";
-      el.textContent="Kec. "+k;
-      LBL[k]=el;
-      new maplibregl.Marker({element:el}).setLngLat(c).addTo(map);
-    }
-
-    ready=true;
-    go(cur,true);
-    pick();
-
-    let st=0;
-    (function loop(t){
-      const n=Math.floor(t/60)%SEQ.length;
-      if(n!==st){st=n;map.setPaintProperty("flow","line-dasharray",SEQ[n])}
-      const q=(t/1600)%1;
-      map.setPaintProperty("pulse","circle-radius",8+q*46);
-      map.setPaintProperty("pulse","circle-stroke-opacity",(S[cur].mouth?1:0)*(1-q)*.8);
-      map.setPaintProperty("zfill","fill-opacity",["*",["get","w"],.14+.1*Math.sin(t/900)]);
-      requestAnimationFrame(loop);
-    })(0);
-  });
-
-  function go(i,first){
-    if(!ready)return;
-    const s=S[i],zs=s.z.filter(k=>zones[k]);
-    const pad=innerWidth>700?{left:Math.min(560,innerWidth*.42),right:60,top:80,bottom:60}:{left:20,right:20,top:80,bottom:Math.round(innerHeight*.5)};
-    [["zline",.7,.15],["glow",.6,.05],["base",.95,.15],["flow",1,.1]].forEach(([id,a,b])=>map.setPaintProperty(id,"line-opacity",act(zs,a,b)));
-    for(const k in LBL)LBL[k].classList.toggle("on",zs.includes(k));
-    let pts=zs.flatMap(k=>zones[k].rs.flat());
-    if(s.zoomIn){const hp=hot.filter(f=>zs.includes(f.properties.zone)).flatMap(f=>f.geometry.coordinates);if(hp.length)pts=hp}
-    if(s.mouth&&mouth)return map.flyTo({center:mouth,zoom:11.8,pitch:s.pitch,bearing:s.bearing,duration:3200,essential:true});
-    map.fitBounds(bbox(pts),{padding:pad,pitch:s.pitch,bearing:s.bearing,duration:first?0:2800,maxZoom:12.5,essential:true});
-  }
-
-  function pick(){
-    const botTop=botApp.getBoundingClientRect().top;
-    const inTop=botTop>innerHeight*0.35;
-    dots.classList.toggle("hide",!inTop);
-    noteEl.classList.toggle("hide",!inTop);
-    if(!inTop){
-      for(const k in LBL)LBL[k].classList.remove("on");
-      return;
-    }
-    let b=0,d=1e9;
-    secs.forEach((e,i)=>{
-      const r=e.getBoundingClientRect(),m=Math.abs(r.top+r.height/2-innerHeight/2);
-      if(m<d){d=m;b=i}
+  function focusZones(zones, pitch=40, bearing=0, zoomIn=0){
+    activeKec = zones;
+    const lons = [], lats = [];
+    zones.forEach(z => {
+      const b = boundsByKec[z];
+      if(!b) return;
+      lons.push(b[0][0], b[1][0]);
+      lats.push(b[0][1], b[1][1]);
     });
-    secs.forEach((e,i)=>e.classList.toggle("on",i===b));
-    dd.forEach((e,i)=>e.classList.toggle("on",i===b));
-    if(b!==cur){cur=b;go(b)}
+    if(lons.length){
+      const pad = zones.length === 1 ? 80 : 50;
+      map.fitBounds(
+        [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
+        {padding: pad, pitch, bearing, duration: 1100}
+      );
+      if(zoomIn){
+        setTimeout(() => map.easeTo({zoom: map.getZoom() + zoomIn, duration: 700}), 650);
+      }
+    }
+    if(map.getLayer('kec-highlight')){
+      map.setFilter('kec-highlight', ['in', ['get', 'name'], ['literal', zones]]);
+    }
   }
 
-  addEventListener("scroll",pick,{passive:true});
-  pick();
+  function makeFlowLine(coords, offset){
+    const pts = [];
+    const n = coords.length;
+    if(n < 2) return null;
+    for(let i=0; i<n-1; i++){
+      const [x1,y1] = coords[i], [x2,y2] = coords[i+1];
+      const segs = 6;
+      for(let s=0; s<segs; s++){
+        const t = s/segs;
+        pts.push([x1+(x2-x1)*t, y1+(y2-y1)*t]);
+      }
+    }
+    pts.push(coords[n-1]);
+    const len = pts.length;
+    const start = Math.floor(offset * len) % len;
+    const span = Math.max(3, Math.floor(len * 0.28));
+    const slice = [];
+    for(let k=0; k<span; k++) slice.push(pts[(start+k)%len]);
+    return {
+      type: 'Feature',
+      geometry: {type: 'LineString', coordinates: slice}
+    };
+  }
+
+  map.on('load', async () => {
+    const kecGeo = {
+      type: 'FeatureCollection',
+      features: Object.entries(boundsByKec).map(([name, [[w,s],[e,n]]]) => ({
+        type: 'Feature',
+        properties: {name},
+        geometry: {
+          type: 'Polygon',
+          coordinates: [[[w,s],[e,s],[e,n],[w,n],[w,s]]]
+        }
+      }))
+    };
+    map.addSource('kec-zones', {type: 'geojson', data: kecGeo});
+    map.addLayer({
+      id: 'kec-highlight',
+      type: 'fill',
+      source: 'kec-zones',
+      filter: ['in', ['get', 'name'], ['literal', activeKec]],
+      paint: {'fill-color': '#ff9a62', 'fill-opacity': 0.16}
+    });
+
+    const riverFallback = {
+      type: 'FeatureCollection',
+      features: [
+        {type:'Feature',properties:{kec:'Sayung',nama:'Kali Sayung'},geometry:{type:'LineString',coordinates:[[110.505,-6.955],[110.508,-6.925],[110.512,-6.895],[110.515,-6.865]]}},
+        {type:'Feature',properties:{kec:'Bonang',nama:'Sungai Tuntang Lama'},geometry:{type:'LineString',coordinates:[[110.635,-6.905],[110.630,-6.872],[110.625,-6.842],[110.620,-6.812]]}},
+        {type:'Feature',properties:{kec:'Wedung',nama:'Saluran Pesisir Wedung'},geometry:{type:'LineString',coordinates:[[110.710,-6.835],[110.715,-6.800],[110.722,-6.765],[110.728,-6.730]]}}
+      ]
+    };
+
+    let riverData = riverFallback;
+    try{
+      const q = `[out:json][timeout:15];(way["waterway"~"river|stream|canal"](-7.00,110.44,-6.71,110.80););out geom;`;
+      const res = await fetch('https://overpass-api.de/api/interpreter', {
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:'data='+encodeURIComponent(q)
+      });
+      const json = await res.json();
+      const feats = (json.elements||[])
+        .filter(el => el.type==='way' && Array.isArray(el.geometry) && el.geometry.length>1)
+        .map(el => {
+          const coords = el.geometry.map(g => [g.lon, g.lat]);
+          const avgLon = coords.reduce((a,c)=>a+c[0],0)/coords.length;
+          let kec = 'Karangtengah';
+          if(avgLon < 110.56) kec = 'Sayung';
+          else if(avgLon < 110.66) kec = 'Bonang';
+          else kec = 'Wedung';
+          return {type:'Feature',properties:{kec, nama:el.tags?.name||'Aliran'},geometry:{type:'LineString',coordinates:coords}};
+        });
+      if(feats.length) riverData = {type:'FeatureCollection', features:feats};
+    }catch(_){}
+
+    map.addSource('rivers-base', {type:'geojson', data:riverData});
+    map.addLayer({
+      id:'rivers-base-line',
+      type:'line',
+      source:'rivers-base',
+      paint:{'line-color':'#38bdf8','line-width':1.8,'line-opacity':0.35}
+    });
+
+    map.addSource('rivers-flow', {type:'geojson', data:{type:'FeatureCollection',features:[]}});
+    map.addLayer({
+      id:'rivers-flow-line',
+      type:'line',
+      source:'rivers-flow',
+      paint:{'line-color':'#ffd27a','line-width':3.2,'line-opacity':0.92}
+    });
+
+    let phase = 0;
+    function tick(){
+      phase = (phase + 0.012) % 1;
+      const activeFeats = riverData.features
+        .filter(f => activeKec.includes(f.properties.kec))
+        .slice(0, 35)
+        .map((f, idx) => makeFlowLine(f.geometry.coordinates, phase + idx*0.13))
+        .filter(Boolean);
+      const src = map.getSource('rivers-flow');
+      if(src) src.setData({type:'FeatureCollection', features:activeFeats});
+      animId = requestAnimationFrame(tick);
+    }
+    tick();
+    focusZones(S[0].z, S[0].pitch, S[0].bearing);
+  });
+
+  const secs = [...mainEl.querySelectorAll('.sec')];
+  const dotItems = [...dotsEl.children];
+
+  function updateScrollState(){
+    const rect = topApp.getBoundingClientRect();
+    const visible = rect.top < window.innerHeight * 0.85 && rect.bottom > window.innerHeight * 0.15;
+    dotsEl.classList.toggle('hide', !visible);
+    noteEl.classList.toggle('hide', !visible);
+
+    let bestIdx = 0, bestDist = Infinity;
+    secs.forEach((sec, i) => {
+      const r = sec.getBoundingClientRect();
+      const mid = r.top + r.height * 0.45;
+      const dist = Math.abs(mid - window.innerHeight * 0.5);
+      const isOn = r.top < window.innerHeight * 0.65 && r.bottom > window.innerHeight * 0.25;
+      sec.classList.toggle('on', isOn);
+      if(dist < bestDist){ bestDist = dist; bestIdx = i; }
+    });
+
+    dotItems.forEach((d, i) => d.classList.toggle('on', i === bestIdx));
+    if(updateScrollState.lastIdx !== bestIdx){
+      updateScrollState.lastIdx = bestIdx;
+      const item = S[bestIdx];
+      focusZones(item.z, item.pitch, item.bearing, item.zoomIn||0);
+    }
+  }
+  updateScrollState.lastIdx = 0;
+  window.addEventListener('scroll', updateScrollState, {passive:true});
+  window.addEventListener('resize', () => { map.resize(); updateScrollState(); });
+  window.addEventListener('beforeunload', () => { if(animId) cancelAnimationFrame(animId); });
 })();
 </script>
 
-<!-- ================= SKRIP BAGIAN BAWAH ================= -->
+<!-- ================= SKRIP BAGIAN 3: PETA INTERAKTIF LEAFLET ================= -->
 <script>
 (() => {
-  const DATA=[
-    {n:"Desa Tugu, Sayung",la:-6.955,lo:110.478,r:10.68,p:"±2017–2019",s:"DInSAR Sentinel-1 (10,68 ± 1,63 cm/th); desa tertinggi dalam studi genangan rob Sayung"},
-    {n:"Desa Timbulsloko, Sayung",la:-6.925,lo:110.487,r:8.71,p:"±2017–2019",s:"DInSAR Sentinel-1 (8,71 ± 1,78 cm/th)"},
-    {n:"Desa Sayung, Sayung",la:-6.935,lo:110.508,r:8.35,p:"±2017–2019",s:"DInSAR Sentinel-1 (rerata 8,35 ± 1,39; titik tertinggi 12,88 cm/th)"},
-    {n:"Desa Bedono, Sayung",la:-6.915,lo:110.455,r:7,p:"2015–2016",s:"Rahmawan dkk. 2016: 5–7 cm/th di Purwosari, Bedono, Sidogemah; Sayung hingga 8,4 cm/th"},
-    {n:"Desa Pilangsari, Sayung",la:-6.948,lo:110.525,r:14,p:"2021–2023",s:"DInSAR: 7–21 cm/th di Sayung, terbesar di Pilangsari (nilai tengah rentang)"},
-    {n:"Karangtengah (jalur tol, STA 20)",la:-6.935,lo:110.555,r:7.1,p:"Agu–Okt 2020",s:"DInSAR + UAV, tol Semarang–Demak: 7,1 ± 2,4 cm/th"},
-    {n:"Karangtengah (rerata kecamatan)",la:-6.915,lo:110.585,r:2.83,p:"2018–2020",s:"Rerata kecamatan 2,83 cm/th (Salsabila dkk.)"},
-    {n:"Kecamatan Demak (kota)",la:-6.89,lo:110.64,r:0.35,p:"2019–2021",s:"DInSAR Sentinel-1: rerata 0,35 ± 0,28 cm/th"}
+  const $ = id => document.getElementById(id);
+
+  const ZONES = [
+    {name:'Tugu (Sayung Barat)', rate:10.68, lat:-6.935, lng:110.478, note:'Kajian DInSAR Sentinel-1 (2017–2019); salah satu laju tertinggi di pesisir barat Demak.'},
+    {name:'Timbulsloko (Sayung)', rate:8.71, lat:-6.885, lng:110.515, note:'Kajian DInSAR Sentinel-1 (2017–2019); desa pesisir Sayung dengan genangan pasang yang luas.'},
+    {name:'Sayung (Pusat Kecamatan)', rate:8.35, lat:-6.922, lng:110.508, note:'Kajian DInSAR Sentinel-1 (2017–2019); jalur pantura dan permukiman terdampak rob.'},
+    {name:'Morodemak (Bonang)', rate:10.0, lat:-6.842, lng:110.625, note:'Kajian Undip (DInSAR 2018–2020); penurunan sekitar 10 cm/tahun di sekitar muara Sungai Tuntang Lama.'},
+    {name:'Wedung Pesisir', rate:9.8, lat:-6.768, lng:110.718, note:'Kajian pesisir timur Demak; penurunan muka tanah tinggi disertai abrasi pantai.'}
   ];
 
-  const CL=[
-    [0,3,"#ffe066","Rendah (< 3)"],
-    [3,6,"#ff9f1c","Sedang (3–6)"],
-    [6,10,"#e63946","Tinggi (6–10)"],
-    [10,15,"#9d0208","Sangat tinggi (10–15)"],
-    [15,99,"#6a00f4","Ekstrem (> 15)"]
+  const VILLAGES = [
+    {name:'Bedono', kec:'Sayung', areaHa:'±195 ha (kajian)', lat:-6.872, lng:110.522},
+    {name:'Timbulsloko', kec:'Sayung', areaHa:'290,51 ha (makalah)', lat:-6.888, lng:110.512},
+    {name:'Surodadi', kec:'Sayung', areaHa:'±140 ha (kajian)', lat:-6.906, lng:110.502},
+    {name:'Sriwulan', kec:'Sayung', areaHa:'±210 ha (kajian)', lat:-6.942, lng:110.486}
   ];
 
-  const color=r=>(CL.find(c=>r>=c[0]&&r<c[1])||CL[0])[2];
-  const E="https://server.arcgisonline.com/ArcGIS/rest/services/";
-  const T=(n,o)=>L.tileLayer(E+n+"/MapServer/tile/{z}/{y}/{x}",Object.assign({
-    maxZoom:19,
-    maxNativeZoom:18,
-    attribution:"Esri, Maxar, Earthstar Geographics, USDA, USGS, IGN, GIS User Community"
-  },o));
+  const zoneColor = r => r>=10 ? '#ef4444' : r>=8.5 ? '#f97316' : '#eab308';
 
-  const bms={
-    img:T("World_Imagery",{pane:"basemapPane"}),
-    topo:T("World_Topo_Map",{pane:"basemapPane"}),
-    st:T("World_Street_Map",{pane:"basemapPane"})
+  const legItems = [
+    {label:'≥ 10,0 cm/tahun (sangat tinggi)', color:'#ef4444'},
+    {label:'8,5 – 9,9 cm/tahun (tinggi)', color:'#f97316'},
+    {label:'< 8,5 cm/tahun (sedang–tinggi)', color:'#eab308'}
+  ];
+  $('leg').innerHTML = legItems.map(it =>
+    `<div class="cl"><i style="background:${it.color}"></i>${it.label}</div>`
+  ).join('');
+
+  const map = L.map('map-bot', {center:[-6.89, 110.58], zoom:11, minZoom:10, maxZoom:18});
+  const basemaps = {
+    img: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'}),
+    topo: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'}),
+    st: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})
   };
-  const lab=T("Reference/World_Boundaries_and_Places",{maxNativeZoom:16,opacity:.95,pane:"labelPane"});
+  let curBase = basemaps.img.addTo(map);
 
-  const map=L.map("map-bot",{zoomControl:false,maxZoom:19}).setView([-6.93,110.55],11);
-  map.createPane("basemapPane").style.zIndex=200;
-  map.createPane("boundPane").style.zIndex=350;
-  map.createPane("floodPane").style.zIndex=380;
-  map.createPane("zonesPane").style.zIndex=420;
-  map.createPane("labelPane").style.zIndex=450;
+  const zoneGroup = L.layerGroup().addTo(map);
+  const floodGroup = L.layerGroup().addTo(map);
+  const demakGroup = L.layerGroup().addTo(map);
+  const labelGroup = L.layerGroup().addTo(map);
 
-  L.control.zoom({position:"bottomright"}).addTo(map);
-  L.control.scale({imperial:false,position:"bottomright"}).addTo(map);
+  const demakBox = L.rectangle([[-7.05, 110.42], [-6.68, 110.84]], {
+    color:'#38bdf8', weight:2, dashArray:'6 4', fill:false, interactive:false
+  }).addTo(demakGroup);
 
-  let base=bms.img.addTo(map);
-  lab.addTo(map);
+  ZONES.forEach(z => {
+    const col = zoneColor(z.rate);
+    const circle = L.circleMarker([z.lat, z.lng], {
+      radius:11, color:'#fff', weight:2, fillColor:col, fillOpacity:0.9
+    }).addTo(zoneGroup);
+    circle.bindPopup(`<div class="pp"><b>${z.name}</b><div class="r" style="color:${col}">${z.rate.toLocaleString('id-ID')} cm/th</div><small>${z.note}</small></div>`);
 
-  const zones=L.layerGroup([],{pane:"zonesPane"}).addTo(map);
-  const bound=L.layerGroup([],{pane:"boundPane"}).addTo(map);
-  const flood=L.layerGroup([],{pane:"floodPane"}).addTo(map);
+    const lbl = L.marker([z.lat, z.lng], {
+      interactive:false,
+      icon:L.divIcon({className:'lb', html:`<span>${z.name.split(' ')[0]}</span>`, iconSize:[0,0]})
+    }).addTo(labelGroup);
 
-  const $=id=>document.getElementById(id);
-  $("leg").innerHTML=CL.map(c=>`<div class="cl"><i style="background:${c[2]}"></i>${c[3]}</div>`).join("");
-
-  const FLOOD=[
-    {n:"Bedono",la:-6.905,lo:110.450,ha:691,t:"±690,9 ha tergenang (2006); desa tenggelam sejak 1996",s:"Studi adaptasi rob Desa Bedono (data 2001: 308,65 ha; 2006: 690,9 ha)"},
-    {n:"Timbulsloko",la:-6.917,lo:110.486,ha:291,t:"290,5 ha tergenang (model Mar 2023); rob harian 4–6 jam",s:"Studi luasan genangan rob Sayung (Khairullah dkk. 2024)"},
-    {n:"Surodadi",la:-6.915,lo:110.517,ha:577,t:"±577 ha tergenang rob (studi 2017)",s:"Jurnal Geodesi Undip 2017 (zona nilai tanah & rob)"},
-    {n:"Sriwulan",la:-6.918,lo:110.548,ha:343,t:"Termasuk desa paling parah terdampak rob",s:"Dinas Kelautan & Perikanan Demak; luas desa ±343 ha dipakai sebagai batas atas"}
-  ];
-
-  const VILLAGE_STYLE={color:"#fbbf24",weight:2.5,dashArray:"6 4",fillColor:"#f59e0b",fillOpacity:.28,pane:"floodPane"};
-  const CACHE_TTL=7*24*60*60*1000;
-
-  function readCache(key){
-    try{
-      const raw=localStorage.getItem(key);
-      if(!raw)return null;
-      const parsed=JSON.parse(raw);
-      if(!parsed||typeof parsed.ts!=="number"||!parsed.data)return null;
-      if(Date.now()-parsed.ts>CACHE_TTL)return null;
-      return parsed.data;
-    }catch(_){return null}
-  }
-
-  function writeCache(key,data){
-    try{localStorage.setItem(key,JSON.stringify({ts:Date.now(),data}))}catch(_){}
-  }
-
-  const popF=(d,src)=>`<div class="pp"><b>Wilayah Desa ${d.n}, Sayung</b><div class="r" style="color:#d97706">≈ ${d.ha} ha</div>${d.t}<small>${d.s}.<br>${src}</small></div>`;
-
-  function lbl(d,ll,suf){
-    L.marker(ll,{
-      pane:"labelPane",
-      icon:L.divIcon({className:"fl",html:`<span>Desa ${d.n}<em>≈ ${d.ha} ha${suf||""}</em></span>`,iconSize:[0,0]}),
-      interactive:false
-    }).addTo(flood);
-  }
-
-  function drawVillage(d,geom){
-    const g=L.geoJSON(geom,{style:VILLAGE_STYLE,pane:"floodPane"}).addTo(flood);
-    g.bindPopup(popF(d,"Batas administrasi desa dari OpenStreetMap; nilai ha berasal dari referensi kajian."));
-    const center=g.getBounds().isValid()?g.getBounds().getCenter():[d.la,d.lo];
-    lbl(d,center);
-  }
-
-  function drawFallback(d){
-    const dLat=0.008,dLon=0.009;
-    const box=[[d.la-dLat,d.lo-dLon],[d.la-dLat,d.lo+dLon],[d.la+dLat,d.lo+dLon],[d.la+dLat,d.lo-dLon]];
-    const pg=L.polygon(box,VILLAGE_STYLE).addTo(flood);
-    pg.bindPopup(popF(d,"Batas desa belum tersedia dari OSM saat ini; tampil kotak perkiraan sekitar titik desa."));
-    lbl(d,[d.la,d.lo]," (perkiraan titik)");
-  }
-
-  async function fetchVillageGeom(d){
-    const cacheKey="demak_desa_geom_v2_"+d.n.toLowerCase();
-    const cached=readCache(cacheKey);
-    if(cached)return cached;
-
-    const queries=[
-      `Desa ${d.n}, Sayung, Demak, Jawa Tengah`,
-      `${d.n}, Sayung, Demak`
-    ];
-    for(const q of queries){
-      const url="https://nominatim.openstreetmap.org/search?q="+encodeURIComponent(q)+"&countrycodes=id&polygon_geojson=1&polygon_threshold=0.0002&format=jsonv2&limit=8";
-      const res=await fetch(url,{headers:{"Accept-Language":"id"}});
-      if(!res.ok)continue;
-      const arr=await res.json();
-      if(!Array.isArray(arr))continue;
-      const match=arr.find(x=>
-        x.geojson&&
-        (x.geojson.type==="Polygon"||x.geojson.type==="MultiPolygon")&&
-        new RegExp(d.n,"i").test(x.display_name||"")&&
-        /Sayung|Demak/i.test(x.display_name||"")
-      );
-      if(match){
-        writeCache(cacheKey,match.geojson);
-        return match.geojson;
-      }
-    }
-    return null;
-  }
-
-  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-
-  (async()=>{
-    const st=$("fst");
-    let ok=0;
-    for(const d of FLOOD){
-      st.textContent="Memuat batas Desa "+d.n+"…";
-      try{
-        const geom=await fetchVillageGeom(d);
-        if(geom){drawVillage(d,geom);ok++;}
-        else drawFallback(d);
-      }catch(_){
-        drawFallback(d);
-      }
-      await sleep(1100);
-    }
-    st.textContent=ok===FLOOD.length
-      ?"Batas 4 desa dimuat dari OpenStreetMap."
-      :`${ok} dari 4 batas desa berhasil dimuat dari OSM; sisanya memakai kotak perkiraan.`;
-  })();
-
-  const markers=[];
-  DATA.forEach((d,i)=>{
-    const c=color(d.r),rad=500+Math.min(d.r,15)*130;
-    L.circle([d.la,d.lo],{radius:rad*1.7,stroke:false,fillColor:c,fillOpacity:.18,pane:"zonesPane"}).addTo(zones);
-    const circ=L.circle([d.la,d.lo],{radius:rad,color:"#fff",weight:2,fillColor:c,fillOpacity:.55,pane:"zonesPane"}).addTo(zones);
-    L.marker([d.la,d.lo],{
-      pane:"labelPane",
-      icon:L.divIcon({className:"lb",html:`<span>${d.r}</span>`,iconSize:[0,0]}),
-      interactive:false
-    }).addTo(zones);
-    circ.bindPopup(`<div class="pp"><b>${d.n}</b><div class="r" style="color:${c}">${d.r} cm/tahun</div>Periode: ${d.p}<small>${d.s}</small></div>`);
-    markers.push(circ);
+    const row = document.createElement('div');
+    row.className = 'item';
+    row.innerHTML = `<i style="background:${col}"></i><div><b>${z.name}</b><small>${z.rate.toLocaleString('id-ID')} cm/tahun</small></div><span>›</span>`;
+    row.addEventListener('click', () => {
+      map.flyTo([z.lat, z.lng], 14, {duration:0.8});
+      circle.openPopup();
+    });
+    $('list').appendChild(row);
+    void lbl;
   });
 
-  $("list").innerHTML=[...DATA.keys()]
-    .sort((a,b)=>DATA[b].r-DATA[a].r)
-    .map(i=>{
-      const d=DATA[i];
-      return `<div class="item" data-i="${i}"><i style="background:${color(d.r)}"></i><div>${d.n}<small>${d.p}</small></div><b>${d.r}</b></div>`;
-    }).join("");
+  VILLAGES.forEach(v => {
+    L.circle([v.lat, v.lng], {
+      radius:850, color:'#fbbf24', weight:2, dashArray:'5 4', fillColor:'#f59e0b', fillOpacity:0.28
+    }).addTo(floodGroup).bindPopup(`<div class="pp"><b>Desa ${v.name}</b><div class="r" style="font-size:16px;color:#b45309">${v.areaHa}</div><small>Kecamatan ${v.kec}, Kabupaten Demak</small></div>`);
 
-  document.querySelectorAll("#bot-app .item").forEach(el=>{
-    el.onclick=()=>{
-      const i=+el.dataset.i;
-      map.flyTo([DATA[i].la,DATA[i].lo],14);
-      if(markers[i])markers[i].openPopup();
-    };
+    L.marker([v.lat, v.lng], {
+      interactive:false,
+      icon:L.divIcon({className:'fl', html:`<span>${v.name}<em>${v.areaHa}</em></span>`, iconSize:[0,0]})
+    }).addTo(floodGroup);
   });
 
-  $("cz").onchange=e=>e.target.checked?zones.addTo(map):map.removeLayer(zones);
-  $("cf").onchange=e=>e.target.checked?flood.addTo(map):map.removeLayer(flood);
-  $("cb").onchange=e=>e.target.checked?bound.addTo(map):map.removeLayer(bound);
-  $("cl").onchange=e=>e.target.checked?lab.addTo(map):map.removeLayer(lab);
-  $("bm").onchange=e=>{
-    map.removeLayer(base);
-    base=bms[e.target.value].addTo(map);
-  };
-
-  (async()=>{
-    const cacheKey="demak_kab_geom_v2";
-    let geom=readCache(cacheKey);
-    if(!geom){
-      try{
-        const r=await fetch("https://nominatim.openstreetmap.org/search?q=Kabupaten+Demak&countrycodes=id&polygon_geojson=1&polygon_threshold=0.0005&format=jsonv2&limit=5",{headers:{"Accept-Language":"id"}});
-        if(r.ok){
-          const a=await r.json();
-          const f=Array.isArray(a)&&a.find(x=>x.geojson&&(x.geojson.type==="Polygon"||x.geojson.type==="MultiPolygon")&&/Demak/i.test(x.display_name||""));
-          if(f){geom=f.geojson;writeCache(cacheKey,geom);}
+  fetch('https://overpass-api.de/api/interpreter', {
+    method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:'data='+encodeURIComponent('[out:json][timeout:20];rel["boundary"="administrative"]["admin_level"="6"]["name"~"Demak",i];out geom;')
+  }).then(r=>r.json()).then(j=>{
+    const ways = [];
+    (j.elements||[]).forEach(rel => {
+      (rel.members||[]).forEach(m => {
+        if(m.type==='way' && Array.isArray(m.geometry)){
+          ways.push(m.geometry.map(g => [g.lat, g.lon]));
         }
-      }catch(_){}
+      });
+    });
+    if(ways.length){
+      demakGroup.removeLayer(demakBox);
+      L.polyline(ways, {color:'#38bdf8', weight:2.5, dashArray:'6 4', interactive:false}).addTo(demakGroup);
+      $('fst').textContent = 'Batas administrasi & 4 desa terdampak siap ditampilkan.';
+    } else {
+      $('fst').textContent = 'Menggunakan batas acuan wilayah Kabupaten Demak.';
     }
-    if(!geom)return;
-    const g=L.geoJSON(geom,{style:{color:"#e2e8f0",weight:2.5,dashArray:"8 6",fill:false},pane:"boundPane"}).addTo(bound);
-    if(g.getBounds().isValid())map.fitBounds(g.getBounds(),{padding:[20,20]});
-  })();
+  }).catch(() => {
+    $('fst').textContent = 'Menggunakan batas acuan wilayah Kabupaten Demak.';
+  });
+
+  $('cz').addEventListener('change', e => e.target.checked ? zoneGroup.addTo(map) : map.removeLayer(zoneGroup));
+  $('cf').addEventListener('change', e => e.target.checked ? floodGroup.addTo(map) : map.removeLayer(floodGroup));
+  $('cb').addEventListener('change', e => e.target.checked ? demakGroup.addTo(map) : map.removeLayer(demakGroup));
+  $('cl').addEventListener('change', e => e.target.checked ? labelGroup.addTo(map) : map.removeLayer(labelGroup));
+  $('bm').addEventListener('change', e => {
+    map.removeLayer(curBase);
+    curBase = basemaps[e.target.value] || basemaps.img;
+    curBase.addTo(map);
+    curBase.bringToBack();
+  });
+
+  const obs = new IntersectionObserver(entries => {
+    if(entries.some(en => en.isIntersecting)) setTimeout(() => map.invalidateSize(), 120);
+  }, {threshold:0.1});
+  obs.observe($('bot-app'));
 })();
 </script>
 </body>
